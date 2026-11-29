@@ -36,11 +36,16 @@ namespace Bison.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("EquippedReskinId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("EquippedReskinId");
 
                     b.ToTable("users");
                 });
@@ -409,6 +414,15 @@ namespace Bison.Infrastructure.Migrations
                         });
 
                     b.HasDiscriminator().HasValue("Proposal");
+                });
+
+            modelBuilder.Entity("Bison.Core.models.Author", b =>
+                {
+                    b.HasOne("Bison.Core.models.BattlePass.ReSkin", "EquippedReskin")
+                        .WithMany()
+                        .HasForeignKey("EquippedReskinId");
+
+                    b.Navigation("EquippedReskin");
                 });
 
             modelBuilder.Entity("Bison.Core.models.Post", b =>
