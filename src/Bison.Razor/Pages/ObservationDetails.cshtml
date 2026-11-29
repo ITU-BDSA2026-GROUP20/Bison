@@ -47,7 +47,7 @@
                     <p>
                     <strong><a href="/obs/@ob.AuthorId">@ob.AuthorName</a></strong>
                     proposed <em>@ob.TaxonName</em>
-                    @ob.Text
+                    @RichText.Linkify(ob.Text)
                     <small>&mdash; @ob.TimeStamp</small>
                     </p>
                 }
@@ -62,7 +62,7 @@
                 {
                 <p>
                 <strong><a href="/obs/@ob.AuthorId">@ob.AuthorName</a></strong>
-                @ob.Text
+                @RichText.Linkify(ob.Text)
                 <small>&mdash; @ob.TimeStamp</small>
                 </p>
                 }
