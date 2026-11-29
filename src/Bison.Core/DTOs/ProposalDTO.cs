@@ -4,5 +4,6 @@ public record ProposalDTO(
     string AuthorName,
     string? TaxonName,
     string Text,
-    string TimeStamp
+    string TimeStamp,
+    bool CanEmbedGifs
 );

@@ -176,6 +176,14 @@ div.page ul.observations li img {
   padding: 0 10px 0 0;
 }
 
+div.page ul.observations li img.gif {
+  float: none;
+  display: block;
+  max-width: 250px;
+  max-height: 200px;
+  padding: 0;
+}
+
 div.page ul.observations li small {
   font-size: 0.9em;
   color: #555;
