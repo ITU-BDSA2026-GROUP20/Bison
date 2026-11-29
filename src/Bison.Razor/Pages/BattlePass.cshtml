@@ -39,6 +39,9 @@
     .cell--paid  { background: #FAE4E4; border-color: #cc6e6e; }
     .cell--empty { background: transparent; border-color: #ccc; border-style: dashed; }
 
+    .cell--reskin { padding: 0; font: inherit; cursor: pointer; }
+    .cell--reskin[aria-pressed="true"] { border-width: 3px; }
+
     .cell__num { font-size: 24px; color: #26776F; }
     .cell--paid .cell__num { color: #571010; }
 
@@ -58,48 +61,50 @@
             var paid = tier.FirstOrDefault(i => i.IsPaid);
 
             <div class="tier">
-                <div class="cell @(free is null ? "cell--empty" : "cell--free")">
-                    @if (free is not null)
+                @foreach (var (item, kind) in new[] { (free, "free"), (paid, "paid") })
+                {
+                    if (item is ReskinDTO r)
                     {
-                        <div class="cell__num">@tier.Key</div>
-                        @if (free is UnlockDTO uf)
-                        {
-                            <div class="cell__reward">@uf.Feature</div>
-                        }
-                        else if (free is ReskinDTO rf)
-                        {
-                            <div class="reskin">
-                                <span style="background:@Hex(rf.PrimaryColor)"></span>
-                                <span style="background:@Hex(rf.SecondaryColor)"></span>
-                                <span style="background:@Hex(rf.BackgroundColor)"></span>
-                                <span style="background:@Hex(rf.TextColor)"></span>
-                            </div>
-                        }
+                        <button type="button" class="cell cell--@(kind) cell--reskin" aria-pressed="false">
+                            <span class="cell__num">@tier.Key</span>
+                            <span class="reskin">
+                                <span style="background:@Hex(r.PrimaryColor)"></span>
+                                <span style="background:@Hex(r.SecondaryColor)"></span>
+                                <span style="background:@Hex(r.BackgroundColor)"></span>
+                                <span style="background:@Hex(r.TextColor)"></span>
+                            </span>
+                        </button>
                     }
-                </div>
-
-                <div class="cell @(paid is null ? "cell--empty" : "cell--paid")">
-                    @if (paid is not null)
+                    else
                     {
-                        <div class="cell__num">@tier.Key</div>
-                        @if (paid is UnlockDTO up)
-                        {
-                            <div class="cell__reward">@up.Feature</div>
-                        }
-                        else if (paid is ReskinDTO rp)
-                        {
-                            <div class="reskin">
-                                <span style="background:@Hex(rp.PrimaryColor)"></span>
-                                <span style="background:@Hex(rp.SecondaryColor)"></span>
-                                <span style="background:@Hex(rp.BackgroundColor)"></span>
-                                <span style="background:@Hex(rp.TextColor)"></span>
-                            </div>
-                        }
+                        <div class="cell @(item is null ? "cell--empty" : $"cell--{kind}")">
+                            @if (item is not null)
+                            {
+                                <div class="cell__num">@tier.Key</div>
+                            }
+                            @if (item is UnlockDTO u)
+                            {
+                                <div class="cell__reward">@u.Feature</div>
+                            }
+                        </div>
                     }
-                </div>
+                }
 
                 <div class="tier__label">T@(tier.Key)</div>
             </div>
         }
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        function toggleEquip(cell) {
+            const equipped = document.querySelector('.cell--reskin[aria-pressed="true"]');
+            equipped?.setAttribute('aria-pressed', 'false');
+            if (equipped !== cell)
+                cell.setAttribute('aria-pressed', 'true');
+        }
+
+        document.querySelectorAll('.cell--reskin').forEach(c => c.addEventListener('click', () => toggleEquip(c)));
+    </script>
+}
