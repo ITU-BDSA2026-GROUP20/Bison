@@ -17,4 +17,14 @@ public class AuthorRepository(Database database) : IAuthorRepository
         }
         return author;
     }
+
+    public async Task<Author?> GetAuthorById(int authorId)
+    {
+        return await database.users.Include(a => a.EquippedReskin).FirstOrDefaultAsync(a => a.Id == authorId);
+    }
+
+    public async Task SetEquippedReskin(int authorId, int? reskinId)
+    {
+        await database.users.Where(a => a.Id == authorId).ExecuteUpdateAsync(s => s.SetProperty(a => a.EquippedReskinId, reskinId));
+    }
 }

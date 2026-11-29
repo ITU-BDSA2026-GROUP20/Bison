@@ -1,5 +1,14 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@using Microsoft.AspNetCore.Identity
+@using Bison.Infrastructure
+@inject UserManager<ApplicationUser> UserManager
+@inject IObservationService Service
+@{
+    var authorId = (await UserManager.GetUserAsync(User))?.AuthorId;
+    var skin = authorId is int id ? Service.GetAuthor(id).EquippedReskin : null;
+    var skinStyle = skin is null ? null : $"--skin-primary: {Hex(skin.PrimaryColor)}; --skin-secondary: {Hex(skin.SecondaryColor)}; --skin-background: {Hex(skin.BackgroundColor)}; --skin-text: {Hex(skin.TextColor)}";
+}
+<!DOCTYPE html>
+<html lang="en" style="@skinStyle">
 <head>
     <title>@ViewData["Title"]</title>
     <link href="/css/style.css" rel="stylesheet" type="text/css" />

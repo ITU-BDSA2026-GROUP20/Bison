@@ -19,6 +19,7 @@
                         <a href="/ob/@Model.Observation.Id">@Model.Observation.Id</a>
                     </strong>
                     @Model.Observation.AuthorName
+                    @BadgeIcon.Render(Model.Observation.AuthorBadge)
                     @Model.Observation.Text
                     <small>&mdash; @Model.Observation.TimeStamp</small>
                 </p>
@@ -45,9 +46,9 @@
                     if (ob.TaxonName is null)
                         continue;
                     <p>
-                    <strong><a href="/obs/@ob.AuthorId">@ob.AuthorName</a></strong>
+                    <strong><a href="/obs/@ob.AuthorId">@ob.AuthorName</a> @BadgeIcon.Render(ob.AuthorBadge)</strong>
                     proposed <em>@ob.TaxonName</em>
-                    @ob.Text
+                    @RichText.Linkify(ob.Text, ob.CanEmbedGifs)
                     <small>&mdash; @ob.TimeStamp</small>
                     </p>
                 }
@@ -61,8 +62,8 @@
                 @foreach (var ob in Model.Comments)
                 {
                 <p>
-                <strong><a href="/obs/@ob.AuthorId">@ob.AuthorName</a></strong>
-                @ob.Text
+                <strong><a href="/obs/@ob.AuthorId">@ob.AuthorName</a> @BadgeIcon.Render(ob.AuthorBadge)</strong>
+                @RichText.Linkify(ob.Text, ob.CanEmbedGifs)
                 <small>&mdash; @ob.TimeStamp</small>
                 </p>
                 }

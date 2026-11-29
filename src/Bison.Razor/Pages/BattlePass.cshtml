@@ -1,0 +1,127 @@
+@page
+@model Bison.Razor.Pages.BattlePassModel
+@using Bison.Core.models
+@using Bison.Core.models.BattlePass
+@{
+    ViewData["Title"] = "Battle Pass";
+    Layout = "Shared/_Layout";
+
+    var tiers = Model.Items
+        .GroupBy(i => i.ItemTier)
+        .OrderBy(g => g.Key)
+        .ToList();
+}
+
+<style>
+    .bp__xp { display: flex; flex-direction: column; gap: 4px; max-width: 240px; margin-bottom: 12px; }
+    .bp__xp progress { width: 100%; accent-color: var(--skin-primary, #26776F); }
+
+    .bp__track { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
+
+    .tier { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .tier__label { font-size: 12px; color: #555; }
+
+    .cell {
+        box-sizing: border-box;
+        flex-shrink: 0;
+        width: 84px;
+        height: 96px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border: 1px solid;
+        border-radius: 2px;
+    }
+
+    .cell--free, .cell--free:hover { background: #F0FAF9; border-color: #26776F; }
+    .cell--paid, .cell--paid:hover { background: #FAE4E4; border-color: #cc6e6e; }
+    .cell--empty { background: transparent; border-color: #ccc; border-style: dashed; }
+
+    .cell--reskin { padding: 0; font: inherit; cursor: pointer; }
+    .cell--reskin[aria-pressed="true"] { border-width: 3px; }
+    .cell--reskin:disabled { cursor: not-allowed; opacity: 0.5; }
+
+    .cell__num { font-size: 24px; color: #26776F; }
+    .cell--paid .cell__num { color: #571010; }
+
+    .cell__reward { font-size: 12px; color: #333; }
+
+    .reskin { display: grid; grid-template-columns: 1fr 1fr; width: 40px; height: 24px; border: 1px solid #ccc; }
+    .reskin span { display: block; }
+</style>
+
+<div>
+    <h2>Bison Battle Pass</h2>
+    @Html.AntiForgeryToken()
+
+    @if (Model.CurrentXp is int xp)
+    {
+        <div class="bp__xp">
+            <label for="bp-xp">Tier @Model.CurrentTier: @xp / @Author.XpPerTier XP</label>
+            <progress id="bp-xp" max="@Author.XpPerTier" value="@xp"></progress>
+        </div>
+    }
+
+    <div class="bp__track">
+        @foreach (var tier in tiers)
+        {
+            var free = tier.FirstOrDefault(i => !i.IsPaid);
+            var paid = tier.FirstOrDefault(i => i.IsPaid);
+
+            <div class="tier">
+                @foreach (var (item, kind) in new[] { (free, "free"), (paid, "paid") })
+                {
+                    if (item is ReskinDTO r)
+                    {
+                        <button type="button" class="cell cell--@(kind) cell--reskin" aria-pressed="@(r.ItemId == Model.EquippedReskinId ? "true" : "false")" disabled="@(!Model.IsUnlocked(r))" data-id="@r.ItemId" data-primary="@Hex(r.PrimaryColor)" data-secondary="@Hex(r.SecondaryColor)" data-background="@Hex(r.BackgroundColor)" data-text="@Hex(r.TextColor)">
+                            <span class="cell__num">@tier.Key</span>
+                            <span class="reskin">
+                                <span style="background:@Hex(r.PrimaryColor)"></span>
+                                <span style="background:@Hex(r.SecondaryColor)"></span>
+                                <span style="background:@Hex(r.BackgroundColor)"></span>
+                                <span style="background:@Hex(r.TextColor)"></span>
+                            </span>
+                        </button>
+                    }
+                    else
+                    {
+                        <div class="cell @(item is null ? "cell--empty" : $"cell--{kind}")">
+                            @if (item is not null)
+                            {
+                                <div class="cell__num">@tier.Key</div>
+                            }
+                            @if (item is UnlockDTO u)
+                            {
+                                <div class="cell__reward">@u.Feature</div>
+                            }
+                        </div>
+                    }
+                }
+
+                <div class="tier__label">T@(tier.Key)</div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleEquip(cell) {
+            const equipped = document.querySelector('.cell--reskin[aria-pressed="true"]');
+            const skin = equipped === cell ? null : cell;
+            equipped?.setAttribute('aria-pressed', 'false');
+            skin?.setAttribute('aria-pressed', 'true');
+
+            // empty returns default colors again
+            for (const name of ['primary', 'secondary', 'background', 'text'])
+                document.documentElement.style.setProperty(`--skin-${name}`, skin?.dataset[name] ?? '');
+
+            const token = document.querySelector('[name="__RequestVerificationToken"]').value;
+            fetch('?handler=Equip', { method: 'POST', body: new URLSearchParams({ reskinId: skin?.dataset.id ?? '', __RequestVerificationToken: token }) });
+        }
+
+        document.querySelectorAll('.cell--reskin:enabled').forEach(c => c.addEventListener('click', () => toggleEquip(c)));
+    </script>
+}
