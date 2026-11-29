@@ -15,6 +15,7 @@ public class ObservationService : IObservationService
     private readonly ITaxonRepository taxonRepository;
     private readonly IAuthorRepository authorRepository;
     private readonly IBattlePassRepository battlePassRepository;
+    private List<Unlock>? unlocks;
 
     public ObservationService(
         IObservationRepository repository,
@@ -70,17 +71,9 @@ public class ObservationService : IObservationService
 
         return ToObservationDTO(observation);
     }
-    public List<CommentDTO> GetComments(int id)
-    {
-        var gif = GetGifUnlock().GetAwaiter().GetResult();
-        return commentRepository.GetComments(id).GetAwaiter().GetResult().Select(c => ToCommentDTO(c, gif)).ToList();
-    }
+    public List<CommentDTO> GetComments(int id) => commentRepository.GetComments(id).GetAwaiter().GetResult().Select(ToCommentDTO).ToList();
 
-    public List<ProposalDTO> GetProposals(int id)
-    {
-        var gif = GetGifUnlock().GetAwaiter().GetResult();
-        return proposalRepository.GetProposals(id).GetAwaiter().GetResult().Select(p => ToProposalDTO(p, gif)).ToList();
-    }
+    public List<ProposalDTO> GetProposals(int id) => proposalRepository.GetProposals(id).GetAwaiter().GetResult().Select(ToProposalDTO).ToList();
 
     public List<TaxonDTO> GetUniqueTaxons()
     {
@@ -137,7 +130,7 @@ public class ObservationService : IObservationService
         var author = await authorRepository.GetOrCreateAuthor(dto.AuthorId, dto.AuthorName, dto.AuthorEmail);
         author.AddXp(CommentXp);
         var comment = await commentRepository.AddComment(new Comment { Text = dto.Text.Trim(), TimeStamp = DateTime.UtcNow, AuthorId = author.Id, Author = author, ObservationId = dto.ObservationId });
-        return ToCommentDTO(comment, await GetGifUnlock());
+        return ToCommentDTO(comment);
     }
 
     public async Task<ProposalDTO?> AddProposal(CreateProposalDTO dto)
@@ -152,7 +145,7 @@ public class ObservationService : IObservationService
         var author = await authorRepository.GetOrCreateAuthor(dto.AuthorId, dto.AuthorName, dto.AuthorEmail);
         author.AddXp(ProposalXp);
         var proposal = await proposalRepository.AddProposal(new Proposal { Text = dto.Text.Trim(), TimeStamp = DateTime.UtcNow, AuthorId = author.Id, Author = author, ObservationId = dto.ObservationId, TaxonId = taxon.TaxonId, Taxon = taxon });
-        return ToProposalDTO(proposal, await GetGifUnlock());
+        return ToProposalDTO(proposal);
     }
 
     public List<BattlePassItemDTO> GetBattlePassItems()
@@ -195,23 +188,13 @@ public class ObservationService : IObservationService
         .GetAwaiter().GetResult() ?? new Taxon();
     }
 
-    private static ObservationDTO ToObservationDTO(Observation o)
-    {
-        return new ObservationDTO(
-            o.Id,
-            o.Text,
-            o.AuthorId,
-            o.Author.Name,
-            o.TimeStamp.ToString("yyyy-MM-dd"),
-            o.TaxonId,
-            o.Taxon?.VernacularName,
-            o.PhotoName);
-    }
-
+    private ObservationDTO ToObservationDTO(Observation o) => new(o.Id, o.Text, o.AuthorId, o.Author.Name, o.TimeStamp.ToString("yyyy-MM-dd"), o.TaxonId, o.Taxon?.VernacularName, o.PhotoName, GetBadge(o.Author));
+    private CommentDTO ToCommentDTO(Comment c) => new(c.AuthorId, c.Author.Name, c.Text, c.TimeStamp.ToString("yyyy-MM-dd"), CanEmbedGifs(c.Author), GetBadge(c.Author));
+    private ProposalDTO ToProposalDTO(Proposal p) => new(p.AuthorId, p.Author.Name, p.Taxon.VernacularName, p.Text, p.TimeStamp.ToString("yyyy-MM-dd"), CanEmbedGifs(p.Author), GetBadge(p.Author));
     private static UnlockDTO ToUnlockDTO(Unlock u) => new(u.Id, u.Tier, u.IsPaid, u.Feature);
     private static ReskinDTO ToReskinDTO(ReSkin r) => new(r.Id, r.Tier, r.IsPaid, r.PrimaryColor, r.SecondaryColor, r.BackgroundColor, r.TextColor);
-    private static CommentDTO ToCommentDTO(Comment c, Unlock? gif) => new(c.AuthorId, c.Author.Name, c.Text, c.TimeStamp.ToString("yyyy-MM-dd"), CanEmbedGifs(c.Author, gif));
-    private static ProposalDTO ToProposalDTO(Proposal p, Unlock? gif) => new(p.AuthorId, p.Author.Name, p.Taxon.VernacularName, p.Text, p.TimeStamp.ToString("yyyy-MM-dd"), CanEmbedGifs(p.Author, gif));
-    private static bool CanEmbedGifs(Author a, Unlock? gif) => gif is not null && a.HasUnlocked(gif.Tier, gif.IsPaid);
-    private async Task<Unlock?> GetGifUnlock() => (await battlePassRepository.getBattlePassItems()).OfType<Unlock>().FirstOrDefault(u => u.Feature == UnlockType.Gif);
+
+    private List<Unlock> Unlocks => unlocks ??= battlePassRepository.getBattlePassItems().GetAwaiter().GetResult().OfType<Unlock>().ToList();
+    private bool CanEmbedGifs(Author a) => Unlocks.Any(u => u.Feature == UnlockType.Gif && a.HasUnlocked(u.Tier, u.IsPaid));
+    private UnlockType? GetBadge(Author a) => Unlocks.Where(u => (u.Feature is UnlockType.Badge1 or UnlockType.Badge2 or UnlockType.Badge3) && a.HasUnlocked(u.Tier, u.IsPaid)).MaxBy(u => u.Tier)?.Feature;
 }

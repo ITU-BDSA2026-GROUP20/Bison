@@ -29,6 +29,7 @@
                     <p>
                         <strong>
                             <a href="/obs/@obs.AuthorId">@obs.AuthorName</a>
+                            @BadgeIcon.Render(obs.AuthorBadge)
                         </strong>
                         <a class="observationlink" href="/ob/@obs.Id">@obs.Text</a>
                         <small>&mdash; @obs.TimeStamp</small>
