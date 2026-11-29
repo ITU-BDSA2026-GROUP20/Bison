@@ -10,6 +10,8 @@ namespace Bison.Razor.Pages;
 
 public class BattlePassModel : PageModel
 {
+    private const int XpPerClick = 50;
+
     private readonly IObservationService service;
     private readonly UserManager<ApplicationUser> userManager;
     private Author? author;
@@ -34,6 +36,32 @@ public class BattlePassModel : PageModel
         if (await GetAuthorId() is not int id) return Unauthorized();
         return await service.EquipReskin(id, reskinId) ? new NoContentResult() : BadRequest();
     }
+
+    public Task<IActionResult> OnPostAddXpAsync() =>
+        UpdateAuthor((id, name, email) => service.AddXp(id, name, email, XpPerClick));
+
+    public Task<IActionResult> OnPostUnlockPremiumAsync() => UpdateAuthor(service.UnlockPremium);
+
+    private async Task<IActionResult> UpdateAuthor(Func<int?, string, string, Task<int>> update)
+    {
+        var user = await userManager.GetUserAsync(User);
+        if (user is null) return Challenge();
+
+        var authorId = await update(
+            user.AuthorId,
+            user.UserName ?? user.Email ?? user.Id,
+            user.Email ?? user.UserName ?? user.Id);
+
+        if (user.AuthorId != authorId)
+        {
+            user.AuthorId = authorId;
+            await userManager.UpdateAsync(user);
+        }
+
+        return RedirectToPage();
+    }
+
+    public bool IsPremium => author?.BattlePassUpgraded ?? false;
 
     public int? CurrentTier => author?.BattlePassTier;
 

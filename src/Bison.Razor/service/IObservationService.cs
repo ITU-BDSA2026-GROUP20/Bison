@@ -17,4 +17,6 @@ public interface IObservationService
     public List<BattlePassItemDTO> GetBattlePassItems();
     public Author GetAuthor(int id);
     public Task<bool> EquipReskin(int authorId, int? reskinId);
+    public Task<int> AddXp(int? authorId, string name, string email, int amount);
+    public Task<int> UnlockPremium(int? authorId, string name, string email);
 }

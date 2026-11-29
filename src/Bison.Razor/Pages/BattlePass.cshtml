@@ -16,7 +16,9 @@
     .bp__xp { display: flex; flex-direction: column; gap: 4px; max-width: 240px; margin-bottom: 12px; }
     .bp__xp progress { width: 100%; accent-color: var(--skin-primary, #26776F); }
 
-    .bp__track { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
+    .bp__actions { display: flex; gap: 8px; margin-bottom: 12px; }
+
+    .bp__track {display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
 
     .tier { display: flex; flex-direction: column; align-items: center; gap: 4px; }
     .tier__label { font-size: 12px; color: #555; }
@@ -61,6 +63,20 @@
         <div class="bp__xp">
             <label for="bp-xp">Tier @Model.CurrentTier: @xp / @Author.XpPerTier XP</label>
             <progress id="bp-xp" max="@Author.XpPerTier" value="@xp"></progress>
+        </div>
+    }
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="bp__actions">
+            <form method="post" asp-page-handler="AddXp">
+                <button type="submit" class="btn btn-primary btn-sm">Add 50 XP</button>
+            </form>
+            <form method="post" asp-page-handler="UnlockPremium">
+                <button type="submit" class="btn btn-outline-primary btn-sm" disabled="@Model.IsPremium">
+                    @(Model.IsPremium ? "Premium unlocked" : "Unlock premium")
+                </button>
+            </form>
         </div>
     }
 
