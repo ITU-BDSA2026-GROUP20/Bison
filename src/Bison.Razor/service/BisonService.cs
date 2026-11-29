@@ -182,6 +182,22 @@ public class ObservationService : IObservationService
         return true;
     }
 
+    public async Task<int> AddXp(int? authorId, string name, string email, int amount)
+    {
+        var author = await authorRepository.GetOrCreateAuthor(authorId, name, email);
+        author.AddXp(amount);
+        await authorRepository.SaveChanges();
+        return author.Id;
+    }
+
+    public async Task<int> UnlockPremium(int? authorId, string name, string email)
+    {
+        var author = await authorRepository.GetOrCreateAuthor(authorId, name, email);
+        author.BattlePassUpgraded = true;
+        await authorRepository.SaveChanges();
+        return author.Id;
+    }
+
     public Taxon GetTaxon(int id)
     {
         return taxonRepository.GetTaxon(id)

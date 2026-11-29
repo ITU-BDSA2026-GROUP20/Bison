@@ -27,4 +27,6 @@ public class AuthorRepository(Database database) : IAuthorRepository
     {
         await database.users.Where(a => a.Id == authorId).ExecuteUpdateAsync(s => s.SetProperty(a => a.EquippedReskinId, reskinId));
     }
+
+    public async Task SaveChanges() => await database.SaveChangesAsync();
 }
