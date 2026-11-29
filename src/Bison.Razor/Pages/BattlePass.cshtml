@@ -41,6 +41,7 @@
 
     .cell--reskin { padding: 0; font: inherit; cursor: pointer; }
     .cell--reskin[aria-pressed="true"] { border-width: 3px; }
+    .cell--reskin:disabled { cursor: not-allowed; opacity: 0.5; }
 
     .cell__num { font-size: 24px; color: #26776F; }
     .cell--paid .cell__num { color: #571010; }
@@ -65,7 +66,7 @@
                 {
                     if (item is ReskinDTO r)
                     {
-                        <button type="button" class="cell cell--@(kind) cell--reskin" aria-pressed="false">
+                        <button type="button" class="cell cell--@(kind) cell--reskin" aria-pressed="false" disabled="@(!Model.IsUnlocked(r))">
                             <span class="cell__num">@tier.Key</span>
                             <span class="reskin">
                                 <span style="background:@Hex(r.PrimaryColor)"></span>
@@ -105,6 +106,6 @@
                 cell.setAttribute('aria-pressed', 'true');
         }
 
-        document.querySelectorAll('.cell--reskin').forEach(c => c.addEventListener('click', () => toggleEquip(c)));
+        document.querySelectorAll('.cell--reskin:enabled').forEach(c => c.addEventListener('click', () => toggleEquip(c)));
     </script>
 }
