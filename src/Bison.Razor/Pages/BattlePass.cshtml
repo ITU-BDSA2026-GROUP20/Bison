@@ -35,8 +35,8 @@
         border-radius: 2px;
     }
 
-    .cell--free  { background: #F0FAF9; border-color: #26776F; }
-    .cell--paid  { background: #FAE4E4; border-color: #cc6e6e; }
+    .cell--free, .cell--free:hover { background: #F0FAF9; border-color: #26776F; }
+    .cell--paid, .cell--paid:hover { background: #FAE4E4; border-color: #cc6e6e; }
     .cell--empty { background: transparent; border-color: #ccc; border-style: dashed; }
 
     .cell--reskin { padding: 0; font: inherit; cursor: pointer; }
@@ -66,7 +66,7 @@
                 {
                     if (item is ReskinDTO r)
                     {
-                        <button type="button" class="cell cell--@(kind) cell--reskin" aria-pressed="false" disabled="@(!Model.IsUnlocked(r))">
+                        <button type="button" class="cell cell--@(kind) cell--reskin" aria-pressed="false" disabled="@(!Model.IsUnlocked(r))" data-primary="@Hex(r.PrimaryColor)" data-secondary="@Hex(r.SecondaryColor)" data-background="@Hex(r.BackgroundColor)" data-text="@Hex(r.TextColor)">
                             <span class="cell__num">@tier.Key</span>
                             <span class="reskin">
                                 <span style="background:@Hex(r.PrimaryColor)"></span>
@@ -101,9 +101,13 @@
     <script>
         function toggleEquip(cell) {
             const equipped = document.querySelector('.cell--reskin[aria-pressed="true"]');
+            const skin = equipped === cell ? null : cell;
             equipped?.setAttribute('aria-pressed', 'false');
-            if (equipped !== cell)
-                cell.setAttribute('aria-pressed', 'true');
+            skin?.setAttribute('aria-pressed', 'true');
+
+            // empty returns default colors again
+            for (const name of ['primary', 'secondary', 'background', 'text'])
+                document.documentElement.style.setProperty(`--skin-${name}`, skin?.dataset[name] ?? '');
         }
 
         document.querySelectorAll('.cell--reskin:enabled').forEach(c => c.addEventListener('click', () => toggleEquip(c)));

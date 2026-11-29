@@ -1,5 +1,13 @@
+:root {
+  --skin-primary: #571010;
+  --skin-secondary: #cc6e6e;
+  --skin-background: #eccaca;
+  --skin-text: #000;
+}
+
 body {
-  background: #eccaca;
+  background: var(--skin-background);
+  color: var(--skin-text);
   font-family: 'Trebuchet MS', sans-serif;
   font-size: 14px;
 }
@@ -24,11 +32,11 @@ input[type="password"] {
     border-radius: 2px;
     -moz-border-radius: 2px;
     -webkit-border-radius: 2px;
-    color: #571010;
+    color: var(--skin-primary);
 }
 
 input[type="submit"] {
-  background: #571010;
+  background: var(--skin-primary);
   border: 1px solid #3b0707;
   padding: 1px 3px;
   font-family: 'Trebuchet MS', sans-serif;
@@ -42,13 +50,13 @@ input[type="submit"] {
 
 div.page {
   background: white;
-  border: 1px solid #cc6e6e;
+  border: 1px solid var(--skin-secondary);
   width: 700px;
   margin: 30px auto;
 }
 
 div.page > header > h1 {
-  background: #cc6e6e;
+  background: var(--skin-secondary);
   margin: 0;
   padding: 10px 14px;
   color: white;
@@ -96,7 +104,7 @@ div.page div.navigation form button {
 
 div.page h2 {
   margin: 0 0 15px 0;
-  color: #571010;
+  color: var(--skin-primary);
   text-shadow: 0 1px 2px #ccc;
 }
 
@@ -290,7 +298,7 @@ ul.nav {
     margin: 0;
     padding: 0;
     overflow: hidden;
-    background-color: #cc6e6e;
+    background-color: var(--skin-secondary);
 }
 
 ul.nav li {
