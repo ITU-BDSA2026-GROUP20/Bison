@@ -5,4 +5,5 @@ public interface IAuthorRepository
 {
     Task<Author> GetOrCreateAuthor(int? authorId, string name, string email);
     Task<Author?> GetAuthorById(int authorId);
+    Task SetEquippedReskin(int authorId, int? reskinId);
 }

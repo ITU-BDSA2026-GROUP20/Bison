@@ -176,6 +176,21 @@ public class ObservationService : IObservationService
         return GetAuthor(userId).BattlePassTier;
     }
 
+    public async Task<bool> EquipReskin(int authorId, int? reskinId)
+    {
+        var author = await authorRepository.GetAuthorById(authorId);
+        if (author is null) return false;
+
+        if (reskinId is int id)
+        {
+            var reskin = (await battlePassRepository.getBattlePassItems()).OfType<ReSkin>().FirstOrDefault(r => r.Id == id);
+            if (reskin is null || !author.HasUnlocked(reskin.Tier, reskin.IsPaid)) return false;
+        }
+
+        await authorRepository.SetEquippedReskin(authorId, reskinId);
+        return true;
+    }
+
     public Taxon GetTaxon(int id)
     {
         return taxonRepository.GetTaxon(id)

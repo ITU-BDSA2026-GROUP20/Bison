@@ -1,7 +1,9 @@
+using Bison.Core.models;
 using Bison.Core.models.BattlePass;
 using Bison.Core.Repositories;
 using Bison.Infrastructure;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace Bison.Razor.Pages;
@@ -10,8 +12,7 @@ public class BattlePassModel : PageModel
 {
     private readonly IObservationService service;
     private readonly UserManager<ApplicationUser> userManager;
-    private int tier;
-    private bool upgraded;
+    private Author author = new();
 
     public BattlePassModel(IObservationService service, UserManager<ApplicationUser> userManager)
     {
@@ -24,13 +25,17 @@ public class BattlePassModel : PageModel
     public async Task OnGetAsync()
     {
         Items = service.GetBattlePassItems();
-
-        var authorId = (await userManager.GetUserAsync(User))?.AuthorId;
-        if (authorId is not int id) return;
-
-        tier = service.GetBattlePassTier(id);
-        upgraded = service.HasUpgradedBattlePass(id);
+        if (await GetAuthorId() is int id)
+            author = service.GetAuthor(id);
     }
 
-    public bool IsUnlocked(BattlePassItemDTO item) => item.ItemTier <= tier && (!item.IsPaid || upgraded);
+    public async Task<IActionResult> OnPostEquipAsync(int? reskinId)
+    {
+        if (await GetAuthorId() is not int id) return Unauthorized();
+        return await service.EquipReskin(id, reskinId) ? new NoContentResult() : BadRequest();
+    }
+
+    public bool IsUnlocked(BattlePassItemDTO item) => author.HasUnlocked(item.ItemTier, item.IsPaid);
+
+    private async Task<int?> GetAuthorId() => (await userManager.GetUserAsync(User))?.AuthorId;
 }

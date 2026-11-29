@@ -15,6 +15,6 @@ public interface IObservationService
     public Task<CommentDTO?> AddComment(CreateCommentDTO dto);
     public Task<ProposalDTO?> AddProposal(CreateProposalDTO dto);
     public List<BattlePassItemDTO> GetBattlePassItems();
-    public int GetBattlePassTier(int userId);
-    public bool HasUpgradedBattlePass(int userId);
+    public Author GetAuthor(int id);
+    public Task<bool> EquipReskin(int authorId, int? reskinId);
 }

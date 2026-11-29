@@ -54,6 +54,7 @@
 
 <div>
     <h2>Bison Battle Pass</h2>
+    @Html.AntiForgeryToken()
 
     <div class="bp__track">
         @foreach (var tier in tiers)
@@ -66,7 +67,7 @@
                 {
                     if (item is ReskinDTO r)
                     {
-                        <button type="button" class="cell cell--@(kind) cell--reskin" aria-pressed="false" disabled="@(!Model.IsUnlocked(r))" data-primary="@Hex(r.PrimaryColor)" data-secondary="@Hex(r.SecondaryColor)" data-background="@Hex(r.BackgroundColor)" data-text="@Hex(r.TextColor)">
+                        <button type="button" class="cell cell--@(kind) cell--reskin" aria-pressed="false" disabled="@(!Model.IsUnlocked(r))" data-id="@r.ItemId" data-primary="@Hex(r.PrimaryColor)" data-secondary="@Hex(r.SecondaryColor)" data-background="@Hex(r.BackgroundColor)" data-text="@Hex(r.TextColor)">
                             <span class="cell__num">@tier.Key</span>
                             <span class="reskin">
                                 <span style="background:@Hex(r.PrimaryColor)"></span>
@@ -108,6 +109,9 @@
             // empty returns default colors again
             for (const name of ['primary', 'secondary', 'background', 'text'])
                 document.documentElement.style.setProperty(`--skin-${name}`, skin?.dataset[name] ?? '');
+
+            const token = document.querySelector('[name="__RequestVerificationToken"]').value;
+            fetch('?handler=Equip', { method: 'POST', body: new URLSearchParams({ reskinId: skin?.dataset.id ?? '', __RequestVerificationToken: token }) });
         }
 
         document.querySelectorAll('.cell--reskin:enabled').forEach(c => c.addEventListener('click', () => toggleEquip(c)));

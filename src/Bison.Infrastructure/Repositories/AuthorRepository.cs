@@ -22,4 +22,9 @@ public class AuthorRepository(Database database) : IAuthorRepository
     {
         return await database.users.FindAsync(authorId);
     }
+
+    public async Task SetEquippedReskin(int authorId, int? reskinId)
+    {
+        await database.users.Where(a => a.Id == authorId).ExecuteUpdateAsync(s => s.SetProperty(a => a.EquippedReskinId, reskinId));
+    }
 }

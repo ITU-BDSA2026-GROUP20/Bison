@@ -14,6 +14,8 @@ public class Author
     [JsonIgnore] // Is needed so public timeline filter doesn't try to set Posts
     public List<Post> Posts { get; set; } = new();
 
+    public bool HasUnlocked(int tier, bool isPaid) => tier <= BattlePassTier && (!isPaid || BattlePassUpgraded);
+
     public void AddXp(int amount)
     {
         const int xpPerTier = 100;
