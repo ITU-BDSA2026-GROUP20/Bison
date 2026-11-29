@@ -1,5 +1,6 @@
 @page
 @model Bison.Razor.Pages.BattlePassModel
+@using Bison.Core.models
 @using Bison.Core.models.BattlePass
 @{
     ViewData["Title"] = "Battle Pass";
@@ -12,6 +13,9 @@
 }
 
 <style>
+    .bp__xp { display: flex; flex-direction: column; gap: 4px; max-width: 240px; margin-bottom: 12px; }
+    .bp__xp progress { width: 100%; accent-color: var(--skin-primary, #26776F); }
+
     .bp__track { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
 
     .tier { display: flex; flex-direction: column; align-items: center; gap: 4px; }
@@ -51,6 +55,14 @@
 <div>
     <h2>Bison Battle Pass</h2>
     @Html.AntiForgeryToken()
+
+    @if (Model.CurrentXp is int xp)
+    {
+        <div class="bp__xp">
+            <label for="bp-xp">Tier @Model.CurrentTier: @xp / @Author.XpPerTier XP</label>
+            <progress id="bp-xp" max="@Author.XpPerTier" value="@xp"></progress>
+        </div>
+    }
 
     <div class="bp__track">
         @foreach (var tier in tiers)

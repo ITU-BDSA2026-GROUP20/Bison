@@ -12,7 +12,7 @@ public class BattlePassModel : PageModel
 {
     private readonly IObservationService service;
     private readonly UserManager<ApplicationUser> userManager;
-    private Author author = new();
+    private Author? author;
 
     public BattlePassModel(IObservationService service, UserManager<ApplicationUser> userManager)
     {
@@ -35,9 +35,13 @@ public class BattlePassModel : PageModel
         return await service.EquipReskin(id, reskinId) ? new NoContentResult() : BadRequest();
     }
 
-    public int? EquippedReskinId => author.EquippedReskinId;
+    public int? CurrentTier => author?.BattlePassTier;
 
-    public bool IsUnlocked(BattlePassItemDTO item) => author.HasUnlocked(item.ItemTier, item.IsPaid);
+    public int? CurrentXp => author?.CurrentXP;
+
+    public int? EquippedReskinId => author?.EquippedReskinId;
+
+    public bool IsUnlocked(BattlePassItemDTO item) => author?.HasUnlocked(item.ItemTier, item.IsPaid) ?? false;
 
     private async Task<int?> GetAuthorId() => (await userManager.GetUserAsync(User))?.AuthorId;
 }
