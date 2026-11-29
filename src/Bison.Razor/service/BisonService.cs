@@ -166,16 +166,6 @@ public class ObservationService : IObservationService
         .GetAwaiter().GetResult() ?? new Author();
     }
 
-    public bool HasUpgradedBattlePass(int userId)
-    {
-        return GetAuthor(userId).BattlePassUpgraded;
-    }
-
-    public int GetBattlePassTier(int userId)
-    {
-        return GetAuthor(userId).BattlePassTier;
-    }
-
     public async Task<bool> EquipReskin(int authorId, int? reskinId)
     {
         var author = await authorRepository.GetAuthorById(authorId);

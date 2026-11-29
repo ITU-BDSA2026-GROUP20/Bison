@@ -11,10 +11,6 @@
         .ToList();
 }
 
-@functions {
-    static string Hex(uint argb) => "#" + (argb & 0x00FFFFFF).ToString("X6");
-}
-
 <style>
     .bp__track { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
 
@@ -67,7 +63,7 @@
                 {
                     if (item is ReskinDTO r)
                     {
-                        <button type="button" class="cell cell--@(kind) cell--reskin" aria-pressed="false" disabled="@(!Model.IsUnlocked(r))" data-id="@r.ItemId" data-primary="@Hex(r.PrimaryColor)" data-secondary="@Hex(r.SecondaryColor)" data-background="@Hex(r.BackgroundColor)" data-text="@Hex(r.TextColor)">
+                        <button type="button" class="cell cell--@(kind) cell--reskin" aria-pressed="@(r.ItemId == Model.EquippedReskinId ? "true" : "false")" disabled="@(!Model.IsUnlocked(r))" data-id="@r.ItemId" data-primary="@Hex(r.PrimaryColor)" data-secondary="@Hex(r.SecondaryColor)" data-background="@Hex(r.BackgroundColor)" data-text="@Hex(r.TextColor)">
                             <span class="cell__num">@tier.Key</span>
                             <span class="reskin">
                                 <span style="background:@Hex(r.PrimaryColor)"></span>

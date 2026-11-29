@@ -20,7 +20,7 @@ public class AuthorRepository(Database database) : IAuthorRepository
 
     public async Task<Author?> GetAuthorById(int authorId)
     {
-        return await database.users.FindAsync(authorId);
+        return await database.users.Include(a => a.EquippedReskin).FirstOrDefaultAsync(a => a.Id == authorId);
     }
 
     public async Task SetEquippedReskin(int authorId, int? reskinId)

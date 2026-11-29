@@ -35,6 +35,8 @@ public class BattlePassModel : PageModel
         return await service.EquipReskin(id, reskinId) ? new NoContentResult() : BadRequest();
     }
 
+    public int? EquippedReskinId => author.EquippedReskinId;
+
     public bool IsUnlocked(BattlePassItemDTO item) => author.HasUnlocked(item.ItemTier, item.IsPaid);
 
     private async Task<int?> GetAuthorId() => (await userManager.GetUserAsync(User))?.AuthorId;
