@@ -14,6 +14,11 @@
             @if (Model.Observation != null)
             {
                 <p>
+                    @* Display the photo on the right if it exists *@
+                    @if (Model.Observation.PhotoName is not null) 
+                    {
+                        <img class="photo" src="/uploads/@Model.Observation.PhotoName" alt="Observation photo" />
+                    }
                     @* Display the observation *@
                     <strong>
                         <a href="/ob/@Model.Observation.Id">@Model.Observation.Id</a>
@@ -22,16 +27,11 @@
                     @BadgeIcon.Render(Model.Observation.AuthorBadge)
                     @Model.Observation.Text
                     <small>&mdash; @Model.Observation.TimeStamp</small>
+                    
                 </p>
                 <p>
                     <small>&mdash; @Model.Observation.TaxonName</small>
                 </p>
-                @if (Model.Observation.PhotoName is not null)
-                {
-                    <p>
-                        <img src="/uploads/@Model.Observation.PhotoName" alt="Observation photo" />
-                    </p>
-                }
             }
 
             @* Display the proposals and comments *@
