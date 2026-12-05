@@ -29,6 +29,19 @@
             <input type="file" asp-for="Photo" accept="image/png, image/jpeg" />
             <span asp-validation-for="Photo"></span>
         </p>
+        <p>
+            <label asp-for="License">Photo license</label>
+            <select asp-for="License">
+                <option value="">Select a license</option>
+                <option value="CC_BY">CC BY 4.0</option>
+                <option value="CC_BY_NC">CC BY-NC 4.0</option>
+                <option value="CC_BY_NC_ND">CC BY-NC-ND 4.0</option>
+                <option value="CC_BY_NC_SA">CC BY-NC-SA 4.0</option>
+                <option value="CC_BY_ND">CC BY-ND 4.0</option>
+                <option value="CC_BY_SA">CC BY-SA 4.0</option>
+            </select>
+            <span asp-validation-for="License"></span>
+        </p>
         <button type="submit">Post observation</button>
     </form>
 </div>

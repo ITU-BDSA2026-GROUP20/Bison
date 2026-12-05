@@ -31,6 +31,10 @@
                     <p>
                         <img src="/uploads/@Model.Observation.PhotoName" alt="Observation photo" />
                     </p>
+                    @if (Model.Observation.License is not null)
+                    {
+                        <p>License: @(Model.Observation.License.Value.ToString().Replace("CC_", "CC ").Replace('_', '-')) 4.0</p>
+                    }
                 }
             }
 
@@ -39,17 +43,18 @@
             @if (!Model.Proposals.Any())
             {
                 <em>There are no Proposals so far.</em>
-            } else
+            }
+            else
             {
                 @foreach (var ob in Model.Proposals)
-                {   
+                {
                     if (ob.TaxonName is null)
                         continue;
                     <p>
-                    <strong><a href="/obs/@ob.AuthorId">@ob.AuthorName</a> @BadgeIcon.Render(ob.AuthorBadge)</strong>
-                    proposed <em>@ob.TaxonName</em>
-                    @RichText.Linkify(ob.Text, ob.CanEmbedGifs)
-                    <small>&mdash; @ob.TimeStamp</small>
+                        <strong><a href="/obs/@ob.AuthorId">@ob.AuthorName</a> @BadgeIcon.Render(ob.AuthorBadge)</strong>
+                        proposed <em>@ob.TaxonName</em>
+                        @RichText.Linkify(ob.Text, ob.CanEmbedGifs)
+                        <small>&mdash; @ob.TimeStamp</small>
                     </p>
                 }
             }
@@ -57,15 +62,16 @@
             @if (!Model.Comments.Any())
             {
                 <em>There are no Comments so far.</em>
-            } else
+            }
+            else
             {
                 @foreach (var ob in Model.Comments)
                 {
-                <p>
-                <strong><a href="/obs/@ob.AuthorId">@ob.AuthorName</a> @BadgeIcon.Render(ob.AuthorBadge)</strong>
-                @RichText.Linkify(ob.Text, ob.CanEmbedGifs)
-                <small>&mdash; @ob.TimeStamp</small>
-                </p>
+                    <p>
+                        <strong><a href="/obs/@ob.AuthorId">@ob.AuthorName</a> @BadgeIcon.Render(ob.AuthorBadge)</strong>
+                        @RichText.Linkify(ob.Text, ob.CanEmbedGifs)
+                        <small>&mdash; @ob.TimeStamp</small>
+                    </p>
                 }
             }
         </li>
@@ -86,7 +92,8 @@
                         }
                     </select>
                 </p>
-                <input style="float: left" type="text" asp-for="ProposalText" maxlength="500" placeholder="Why do you think so? (optional)">
+                <input style="float: left" type="text" asp-for="ProposalText" maxlength="500"
+                       placeholder="Why do you think so? (optional)">
                 <input type="submit" value="Propose">
                 <span asp-validation-for="ProposalText"></span>
             </form>
