@@ -379,6 +379,9 @@ namespace Bison.Infrastructure.Migrations
                 {
                     b.HasBaseType("Bison.Core.models.Post");
 
+                    b.Property<int?>("License")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("PhotoName")
                         .HasColumnType("TEXT");
 
