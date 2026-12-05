@@ -244,4 +244,27 @@ public class Tests : PageTest
         await Expect(Page.GetByText("License: CC BY-NC 4.0"))
             .ToBeVisibleAsync();
     }
+    
+    [Test]
+    public async Task ObservationWithPhotoWithoutLicense()
+    {
+        await Login();
+        await Page.GotoAsync($"{server.BaseUrl}/new");
+
+        await Page.Locator("#Text").FillAsync("Missing license test");
+
+        await Page.Locator("#Photo").SetInputFilesAsync(new FilePayload
+        {
+            Name = "test.png",
+            MimeType = "image/png",
+            Buffer = Convert.FromBase64String(
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC")
+        });
+
+        await Page.GetByRole(AriaRole.Button,
+            new() { Name = "Post observation" }).ClickAsync();
+
+        await Expect(Page.GetByText("Please select a valid photo license."))
+            .ToBeVisibleAsync();
+    }
 }
