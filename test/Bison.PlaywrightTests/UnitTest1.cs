@@ -184,7 +184,7 @@ public class Tests : PageTest
         await Login();
         await Page.GetByRole(AriaRole.Link, 
             new() { Name = "New Observation" }).ClickAsync();
-        var taxon = Page.GetByRole(AriaRole.Combobox);
+        var taxon = Page.Locator("#TaxonId");
         await taxon.SelectOptionAsync(new SelectOptionValue 
             { Label = "Amerikansk rørdrum" });
         await Expect(taxon.Locator("option:checked"))
