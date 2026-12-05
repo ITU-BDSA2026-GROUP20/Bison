@@ -30,6 +30,10 @@
                         <p>
                             <img src="/uploads/@ob.PhotoName" alt="Observation photo" />
                         </p>
+                        @if (ob.License is not null)
+                        {
+                            <p>License: @(ob.License.Value.ToString().Replace("CC_", "CC ").Replace('_', '-')) 4.0</p>
+                        }
                     }
                 </li>
             }
