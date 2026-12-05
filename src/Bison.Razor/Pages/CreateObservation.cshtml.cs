@@ -65,6 +65,7 @@ public class CreateObservationModel : PageModel
             photoName = $"{Guid.NewGuid()}{ext}";
 
             // Save the photo to storage
+            Directory.CreateDirectory(Path.Combine("wwwroot", "uploads"));
             var path = Path.Combine("wwwroot", "uploads", photoName!);
             await using var stream = new FileStream(path, FileMode.Create);
             await Photo!.CopyToAsync(stream);
