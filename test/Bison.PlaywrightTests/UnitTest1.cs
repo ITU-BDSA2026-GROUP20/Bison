@@ -238,4 +238,32 @@ public class Tests : PageTest
                 "() => window.xssExecuted === true"),
             Is.False);
     }
+    [Test]
+    public async Task CommentPreventsXss()
+    {
+        await Login();
+        await Page.GotoAsync($"{server.BaseUrl}/new");
+
+        await Page.Locator("#Text").FillAsync("Observation for XSS test");
+        await Page.GetByRole(AriaRole.Button, new()
+        {
+            Name = "Post observation"
+        }).ClickAsync();
+
+        string xss = "<script>window.xssExecuted = true;</script>";
+
+        await Page.Locator("#CommentText").FillAsync(xss);
+        await Page.GetByRole(AriaRole.Button, new()
+        {
+            Name = "Comment",
+            Exact = true
+        }).ClickAsync();
+
+        await Expect(Page.GetByText(xss)).ToBeVisibleAsync();
+
+        Assert.That(
+            await Page.EvaluateAsync<bool>(
+                "() => window.xssExecuted === true"),
+            Is.False);
+    }
 }
