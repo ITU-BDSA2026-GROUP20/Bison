@@ -31,7 +31,7 @@ public class Tests : PageTest
     public async Task MyObservationsHiddenWhenLoggedOut()
     {
         await Page.GotoAsync(server.BaseUrl);
-        var myObservations = Page.GetByRole(AriaRole.Link, 
+        var myObservations = Page.GetByRole(AriaRole.Link,
         new() { Name = "My Observations" });
         await Expect(myObservations).ToBeHiddenAsync();
     }
@@ -39,50 +39,50 @@ public class Tests : PageTest
     [Test]
     public async Task PublicObservationsVisibleWhenLoggedOut()
     {
-       await Page.GotoAsync(server.BaseUrl);
-       var PublicObservations = Page.GetByRole(AriaRole.Link,
-       new() { Name = "Public Observations" });
-       await Expect(PublicObservations).ToBeVisibleAsync(); 
+        await Page.GotoAsync(server.BaseUrl);
+        var PublicObservations = Page.GetByRole(AriaRole.Link,
+        new() { Name = "Public Observations" });
+        await Expect(PublicObservations).ToBeVisibleAsync();
     }
 
     [Test]
     public async Task RegisterVisibleWhenLoggedOut()
     {
-       await Page.GotoAsync(server.BaseUrl);
-       var Register = Page.GetByRole(AriaRole.Link,
-       new() { Name = "Register" });
-       await Expect(Register).ToBeVisibleAsync(); 
+        await Page.GotoAsync(server.BaseUrl);
+        var Register = Page.GetByRole(AriaRole.Link,
+        new() { Name = "Register" });
+        await Expect(Register).ToBeVisibleAsync();
     }
 
-     [Test]
+    [Test]
     public async Task LoginVisibleWhenLoggedOut()
     {
-       await Page.GotoAsync(server.BaseUrl);
-       var Login = Page.GetByRole(AriaRole.Link,
-       new() { Name = "Login" });
-       await Expect(Login).ToBeVisibleAsync(); 
+        await Page.GotoAsync(server.BaseUrl);
+        var Login = Page.GetByRole(AriaRole.Link,
+        new() { Name = "Login" });
+        await Expect(Login).ToBeVisibleAsync();
     }
 
     [Test]
     public async Task TaxonFilterVisibleWhenLoggedOut()
     {
-       await Page.GotoAsync(server.BaseUrl);
-       var taxonFilter = Page.GetByRole(AriaRole.Combobox); 
-       await Expect(taxonFilter).ToBeVisibleAsync(); 
+        await Page.GotoAsync(server.BaseUrl);
+        var taxonFilter = Page.GetByRole(AriaRole.Combobox);
+        await Expect(taxonFilter).ToBeVisibleAsync();
     }
 
     [Test]
     public async Task TaxonFilterSelectOption()
     {
-       await Page.GotoAsync(server.BaseUrl);
-       var taxonFilter = Page.GetByRole(AriaRole.Combobox); 
-       await taxonFilter.SelectOptionAsync(new SelectOptionValue { Label = "Amerikansk rørdrum" });
-       await Expect(taxonFilter.Locator("option:checked")).ToHaveTextAsync("Amerikansk rørdrum");
-       await Expect(Page.GetByText(
-        "One American bittern passing a wet meadow heading south.",
-         new() { Exact = false })).ToBeVisibleAsync();
+        await Page.GotoAsync(server.BaseUrl);
+        var taxonFilter = Page.GetByRole(AriaRole.Combobox);
+        await taxonFilter.SelectOptionAsync(new SelectOptionValue { Label = "Amerikansk rørdrum" });
+        await Expect(taxonFilter.Locator("option:checked")).ToHaveTextAsync("Amerikansk rørdrum");
         await Expect(Page.GetByText(
-            "Grey heron standing still in the reeds at the lake.", 
+         "One American bittern passing a wet meadow heading south.",
+          new() { Exact = false })).ToBeVisibleAsync();
+        await Expect(Page.GetByText(
+            "Grey heron standing still in the reeds at the lake.",
             new() { Exact = false })).ToBeHiddenAsync();
     }
 
@@ -126,30 +126,30 @@ public class Tests : PageTest
     [Test]
     public async Task PublicObservationsVisibleWhenLoggedin()
     {
-       await Login();
-       var PublicObservations = Page.GetByRole(AriaRole.Link,
-       new() { Name = "Public Observations" });
-       await Expect(PublicObservations).ToBeVisibleAsync(); 
+        await Login();
+        var PublicObservations = Page.GetByRole(AriaRole.Link,
+        new() { Name = "Public Observations" });
+        await Expect(PublicObservations).ToBeVisibleAsync();
     }
 
     [Test]
     public async Task LogoutVisibleWhenLoggedIn()
     {
-       await Login();
-       var Logout = Page.GetByRole(AriaRole.Button,
-       new() { Name = "Logout" });
-       await Expect(Logout).ToBeVisibleAsync(); 
+        await Login();
+        var Logout = Page.GetByRole(AriaRole.Button,
+        new() { Name = "Logout" });
+        await Expect(Logout).ToBeVisibleAsync();
     }
 
     [Test]
     public async Task NewObservationPageOpensWhenLoggedIn()
     {
-       await Login();
-       var newObservationLink = Page.GetByRole(AriaRole.Link,
-       new() { Name = "New Observation" });
-         await newObservationLink.ClickAsync();
-         var observationText = Page.Locator("textarea");
-         await Expect(observationText).ToBeVisibleAsync();
+        await Login();
+        var newObservationLink = Page.GetByRole(AriaRole.Link,
+        new() { Name = "New Observation" });
+        await newObservationLink.ClickAsync();
+        var observationText = Page.Locator("textarea");
+        await Expect(observationText).ToBeVisibleAsync();
     }
 
     [Test]
@@ -173,8 +173,10 @@ public class Tests : PageTest
         new() { Name = "New Observation" });
         await newObservationLink.ClickAsync();
         var observationText = Page.Locator("textarea");
-        await Page.GetByRole(AriaRole.Button, new() { 
-            Name = "Post observation" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Button, new()
+        {
+            Name = "Post observation"
+        }).ClickAsync();
         await Expect(Page).ToHaveURLAsync($"{server.BaseUrl}/new");
     }
 
@@ -182,11 +184,11 @@ public class Tests : PageTest
     public async Task ObservationTaxonSelection()
     {
         await Login();
-        await Page.GetByRole(AriaRole.Link, 
+        await Page.GetByRole(AriaRole.Link,
             new() { Name = "New Observation" }).ClickAsync();
         var taxon = Page.GetByRole(AriaRole.Combobox);
-        await taxon.SelectOptionAsync(new SelectOptionValue 
-            { Label = "Amerikansk rørdrum" });
+        await taxon.SelectOptionAsync(new SelectOptionValue
+        { Label = "Amerikansk rørdrum" });
         await Expect(taxon.Locator("option:checked"))
             .ToHaveTextAsync("Amerikansk rørdrum");
     }
@@ -195,9 +197,9 @@ public class Tests : PageTest
     public async Task EmptyObservationShowsError()
     {
         await Login();
-        await Page.GetByRole(AriaRole.Link, 
+        await Page.GetByRole(AriaRole.Link,
             new() { Name = "New Observation" }).ClickAsync();
-        await Page.GetByRole(AriaRole.Button, 
+        await Page.GetByRole(AriaRole.Button,
             new() { Name = "Post observation" }).ClickAsync();
         await Expect(Page.GetByText("The Text field is required."))
             .ToBeVisibleAsync();
@@ -207,11 +209,93 @@ public class Tests : PageTest
     public async Task LogoutWorks()
     {
         await Login();
-        await Page.GetByRole(AriaRole.Button, 
+        await Page.GetByRole(AriaRole.Button,
             new() { Name = "Logout" }).ClickAsync();
-        await Expect(Page.GetByRole(AriaRole.Link, 
+        await Expect(Page.GetByRole(AriaRole.Link,
             new() { Name = "Login" })).ToBeVisibleAsync();
-        await Expect(Page.GetByRole(AriaRole.Link, 
+        await Expect(Page.GetByRole(AriaRole.Link,
             new() { Name = "My Observations" })).ToBeHiddenAsync();
+    }
+
+    [Test]
+    public async Task ObservationPreventsXss()
+    {
+        await Login();
+        await Page.GotoAsync($"{server.BaseUrl}/new");
+
+        string xss = "<script>window.xssExecuted = true;</script>";
+
+        await Page.Locator("#Text").FillAsync(xss);
+        await Page.GetByRole(AriaRole.Button, new()
+        {
+            Name = "Post observation"
+        }).ClickAsync();
+
+        await Expect(Page.GetByText(xss)).ToBeVisibleAsync();
+
+        Assert.That(
+            await Page.EvaluateAsync<bool>(
+                "() => window.xssExecuted === true"),
+            Is.False);
+    }
+    [Test]
+    public async Task CommentPreventsXss()
+    {
+        await Login();
+        await Page.GotoAsync($"{server.BaseUrl}/new");
+
+        await Page.Locator("#Text").FillAsync("Observation for XSS test");
+        await Page.GetByRole(AriaRole.Button, new()
+        {
+            Name = "Post observation"
+        }).ClickAsync();
+
+        string xss = "<script>window.xssExecuted = true;</script>";
+
+        await Page.Locator("#CommentText").FillAsync(xss);
+        await Page.GetByRole(AriaRole.Button, new()
+        {
+            Name = "Comment",
+            Exact = true
+        }).ClickAsync();
+
+        await Expect(Page.GetByText(xss)).ToBeVisibleAsync();
+
+        Assert.That(
+            await Page.EvaluateAsync<bool>(
+                "() => window.xssExecuted === true"),
+            Is.False);
+    }
+    
+    [Test]
+    public async Task ProposalPreventsXss()
+    {
+        await Login();
+        await Page.GotoAsync($"{server.BaseUrl}/new");
+
+        await Page.Locator("#Text").FillAsync("Observation for XSS test");
+        await Page.GetByRole(AriaRole.Button, new()
+        {
+            Name = "Post observation"
+        }).ClickAsync();
+
+        string xss = "<script>window.xssExecuted = true;</script>";
+
+        await Page.Locator("#ProposalTaxonId").SelectOptionAsync(
+            new SelectOptionValue { Label = "Sølvhejre" });
+
+        await Page.Locator("#ProposalText").FillAsync(xss);
+        await Page.GetByRole(AriaRole.Button, new()
+        {
+            Name = "Propose",
+            Exact = true
+        }).ClickAsync();
+
+        await Expect(Page.GetByText(xss)).ToBeVisibleAsync();
+
+        Assert.That(
+            await Page.EvaluateAsync<bool>(
+                "() => window.xssExecuted === true"),
+            Is.False);
     }
 }
