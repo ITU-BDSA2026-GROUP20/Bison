@@ -9,5 +9,6 @@ public record ObservationDTO(
     int? TaxonId,
     string? TaxonName,
     string? PhotoName,
-    UnlockType? AuthorBadge
+    UnlockType? AuthorBadge,
+    PhotoLicense? License = null
 );
