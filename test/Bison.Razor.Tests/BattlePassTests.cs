@@ -37,4 +37,31 @@ public class AuthorBattlePassTests
         Assert.Equal(1, author.BattlePassTier);
         Assert.Equal(20, author.CurrentXP);
     }
+    public class BadgeIconTests
+{
+    private static string Html(IHtmlContent content)
+    {
+        using var writer = new StringWriter();
+        content.WriteTo(writer, HtmlEncoder.Default);
+        return writer.ToString();
+    }
+
+    [Theory]
+    [InlineData(UnlockType.Badge1, "💙")]
+    [InlineData(UnlockType.Badge2, "❤️")]
+    [InlineData(UnlockType.Badge3, "🖤")]
+    
+    public void RendersOnlyTheBadgeIcon(UnlockType badge, string icon)
+    {
+        Assert.Equal($"<span title=\"Battle pass badge\">{icon}</span>", Html(BadgeIcon.Render(badge)));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(UnlockType.Gif)]
+    public void RendersNothingForNonBadges(UnlockType? badge)
+    {
+        Assert.Equal(string.Empty, Html(BadgeIcon.Render(badge)));
+    }
+}
 }
