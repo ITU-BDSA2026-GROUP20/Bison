@@ -168,7 +168,7 @@ public class BattlePassServiceTests : IDisposable
 
         await Assert.ThrowsAsync<DbUpdateException>(() => mem.Db.SaveChangesAsync());
     }
-    
+
         [Fact]
     public void GetBattlePassItemsIsEmptyWithoutSeed()
     {
@@ -187,5 +187,37 @@ public class BattlePassServiceTests : IDisposable
         Assert.Equal(2, items.OfType<ReskinDTO>().Count());
         Assert.Contains(items.OfType<UnlockDTO>(), u => u.ItemTier == 1 && !u.IsPaid && u.Feature == UnlockType.Gif);
         Assert.Contains(items.OfType<ReskinDTO>(), r => r.ItemTier == 2 && r.IsPaid && r.PrimaryColor == 0x222222u);
+    }
+        [Fact]
+    public async Task AddXpCreatesAuthorWhenMissingAndPersistsXp()
+    {
+        int id = await service.AddXp(null, "newbie", "newbie@test.dk", 150);
+
+        var author = await ReadAuthor(id);
+        Assert.Equal(1, author.BattlePassTier);
+        Assert.Equal(50, author.CurrentXP);
+    }
+
+    [Fact]
+    public async Task AddXpAccumulatesOnExistingAuthor()
+    {
+        int id = await CreateAuthor();
+        var email = (await ReadAuthor(id)).Email;
+
+        await service.AddXp(id, "x", email, 50);
+        await service.AddXp(id, "x", email, 50);
+
+        Assert.Equal(1, (await ReadAuthor(id)).BattlePassTier);
+    }
+
+    [Fact]
+    public async Task UnlockPremiumSetsFlag()
+    {
+        int id = await CreateAuthor();
+        var email = (await ReadAuthor(id)).Email;
+
+        await service.UnlockPremium(id, "x", email);
+
+        Assert.True((await ReadAuthor(id)).BattlePassUpgraded);
     }
 }
