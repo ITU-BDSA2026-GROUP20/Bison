@@ -140,7 +140,7 @@ public class BattlePassServiceTests : IDisposable
     }
     // EquipReskin uses ExecuteUpdate, which bypasses EF's change tracker, so always read fresh from the DB.
     private Task<Author> ReadAuthor(int id) => mem.Db.users.AsNoTracking().SingleAsync(a => a.Id == id);
-    
+
     [Fact]
     public async Task RepositoryFindsItemByTierAndTrack()
     {
@@ -167,5 +167,25 @@ public class BattlePassServiceTests : IDisposable
         mem.Db.battlePass.Add(new Unlock { Tier = 1, IsPaid = false, Feature = UnlockType.Emote });
 
         await Assert.ThrowsAsync<DbUpdateException>(() => mem.Db.SaveChangesAsync());
+    }
+    
+        [Fact]
+    public void GetBattlePassItemsIsEmptyWithoutSeed()
+    {
+        Assert.Empty(service.GetBattlePassItems());
+    }
+
+    [Fact]
+    public async Task GetBattlePassItemsMapsToCorrectDtoTypes()
+    {
+        await SeedTrack();
+
+        var items = service.GetBattlePassItems();
+
+        Assert.Equal(5, items.Count);
+        Assert.Equal(3, items.OfType<UnlockDTO>().Count());
+        Assert.Equal(2, items.OfType<ReskinDTO>().Count());
+        Assert.Contains(items.OfType<UnlockDTO>(), u => u.ItemTier == 1 && !u.IsPaid && u.Feature == UnlockType.Gif);
+        Assert.Contains(items.OfType<ReskinDTO>(), r => r.ItemTier == 2 && r.IsPaid && r.PrimaryColor == 0x222222u);
     }
 }
