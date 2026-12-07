@@ -24,15 +24,15 @@ input[type="email"],
 input[type="text"],
 input[type="tel"],
 input[type="password"] {
-    background: white;
-    border: 1px solid #e6c0bf;
-    padding: 2px;
-    font-family: 'Trebuchet MS', sans-serif;
-    font-size: 14px;
-    border-radius: 2px;
-    -moz-border-radius: 2px;
-    -webkit-border-radius: 2px;
-    color: var(--skin-primary);
+  background: white;
+  border: 1px solid #e6c0bf;
+  padding: 2px;
+  font-family: 'Trebuchet MS', sans-serif;
+  font-size: 14px;
+  border-radius: 2px;
+  -moz-border-radius: 2px;
+  -webkit-border-radius: 2px;
+  color: var(--skin-primary);
 }
 
 input[type="submit"] {
@@ -55,7 +55,7 @@ div.page {
   margin: 30px auto;
 }
 
-div.page > header > h1 {
+div.page>header>h1 {
   background: var(--skin-secondary);
   margin: 0;
   padding: 10px 14px;
@@ -86,20 +86,20 @@ div.page div.navigation a {
 }
 
 div.page div.navigation form {
-    display: contents;
+  display: contents;
 }
 
 div.page div.navigation form button {
-    padding: unset;
-    background: unset;
-    color: #444;
-    font-weight: bold;
-    display: inline-block;
-    font-size: unset;
-    cursor: pointer;
-    text-decoration: underline;
-    font-family: unset;
-    letter-spacing: unset;
+  padding: unset;
+  background: unset;
+  color: #444;
+  font-weight: bold;
+  display: inline-block;
+  font-size: unset;
+  cursor: pointer;
+  text-decoration: underline;
+  font-family: unset;
+  letter-spacing: unset;
 }
 
 div.page h2 {
@@ -201,6 +201,22 @@ div.page ul.observations li img.photo {
   margin: 0 0 5px 12px;
 }
 
+div.page ul.observations li .photo-with-license {
+  float: right;
+  margin: 0 0 5px 12px;
+  text-align: center;
+}
+
+div.page ul.observations li .photo-with-license img.photo {
+  float: none;
+  display: block;
+  margin: 0 auto;
+}
+
+div.page ul.observations li .photo-with-license small {
+  display: block;
+}
+
 div.page div.observationbox {
   margin: 10px 0;
   padding: 5px;
@@ -296,57 +312,57 @@ li.topic {
 }
 
 form * {
-    margin: 2px 0;
+  margin: 2px 0;
 }
 
 button {
-    background-color: #8b4949;
-    border: none;
-    color: white;
-    padding: 8px 16px;
-    text-align: center;
-    text-decoration: none;
-    cursor: pointer;
+  background-color: #8b4949;
+  border: none;
+  color: white;
+  padding: 8px 16px;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
 }
 
 button:hover {
-    background-color: #6e3a3a;
+  background-color: #6e3a3a;
 }
 
 ul.nav {
-    list-style-type: none;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    background-color: var(--skin-secondary);
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--skin-secondary);
 }
 
 ul.nav li {
-    float: left;
+  float: left;
 }
 
 ul.nav li a {
-    display: block;
-    color: white;
-    text-align: center;
-    padding: 8px 8px;
-    text-decoration: none;
+  display: block;
+  color: white;
+  text-align: center;
+  padding: 8px 8px;
+  text-decoration: none;
 }
 
 ul.nav li a:hover {
-    background-color: #8b4949;
+  background-color: #8b4949;
 }
 
 img.photo-preview {
-    display: block;
-    max-width: 200px;
-    max-height: 150px;
-    width: auto;
-    height: auto;
-    object-fit: contain;
-    margin-top: 6px;
+  display: block;
+  max-width: 200px;
+  max-height: 150px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  margin-top: 6px;
 }
 
 img.photo-preview[hidden] {
-    display: none;
+  display: none;
 }

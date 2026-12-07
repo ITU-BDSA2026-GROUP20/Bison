@@ -10,7 +10,7 @@
     <form method="get">
         <label for="taxon-filter">Filter by taxon</label>
         <select id="taxon-filter" name="taxon" style="max-width: 200px; width: 100%;" onchange="this.form.submit()">
-            <option value=""selected="@(Model.TaxonFilter == null)">No taxon filter</option>
+            <option value="" selected="@(Model.TaxonFilter == null)">No taxon filter</option>
             @if (Model.UniTaxons != null)
             {
                 @foreach (var taxs in Model.UniTaxons)
@@ -30,7 +30,13 @@
                         @* Display the photo on the right if it exists *@
                         @if (obs.PhotoName is not null)
                         {
-                            <img class="photo" src="/uploads/@obs.PhotoName" alt="Observation photo" />
+                            <span class="photo-with-license">
+                                <img class="photo" src="/uploads/@obs.PhotoName" alt="Observation photo" />
+                                @if (obs.License is not null)
+                                {
+                                    <small>License: @(obs.License.Value.ToString().Replace("CC_", "CC ").Replace('_', '-')) 4.0</small>
+                                }
+                            </span>
                         }
                         <strong>
                             <a href="/obs/@obs.AuthorId">@obs.AuthorName</a>
@@ -42,7 +48,7 @@
                     <p>
                         <small>&mdash; @obs.TaxonName</small>
                     </p>
-                    
+
                 </li>
             }
         </ul>
