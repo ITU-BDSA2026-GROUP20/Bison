@@ -328,4 +328,41 @@ public class BattlePassServiceTests : IDisposable
         Assert.True(await service.EquipReskin(id, null));
         Assert.Null((await ReadAuthor(id)).EquippedReskinId);
     }
+    
+        [Fact]
+    public async Task EquipReskinAboveOwnTierFails()
+    {
+        await SeedTrack();
+        int id = await CreateAuthor(tier: 1);
+
+        Assert.False(await service.EquipReskin(id, freeReskin.Id));
+        Assert.Null((await ReadAuthor(id)).EquippedReskinId);
+    }
+
+    [Fact]
+    public async Task EquipPaidReskinWithoutPremiumFails()
+    {
+        await SeedTrack();
+        int id = await CreateAuthor(tier: 5, premium: false);
+
+        Assert.False(await service.EquipReskin(id, paidReskin.Id));
+        Assert.Null((await ReadAuthor(id)).EquippedReskinId);
+    }
+
+    [Fact]
+    public async Task EquipNonReskinItemFails()
+    {
+        await SeedTrack();
+        int id = await CreateAuthor(tier: 5, premium: true);
+
+        Assert.False(await service.EquipReskin(id, freeGif.Id));
+    }
+
+    [Fact]
+    public async Task EquipForUnknownAuthorFails()
+    {
+        await SeedTrack();
+
+        Assert.False(await service.EquipReskin(424242, freeReskin.Id));
+    }
 }
