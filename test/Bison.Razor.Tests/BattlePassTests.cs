@@ -98,3 +98,74 @@ public class BattlePassInitializerTests
     }
 }
 }
+public class BattlePassServiceTests : IDisposable
+{
+    private readonly InMemoryDb mem = new();
+    private readonly BattlePassRepository battlePassRepository;
+    private readonly ObservationService service;
+    private readonly Unlock freeGif = new() { Tier = 1, IsPaid = false, Feature = UnlockType.Gif };
+    private readonly ReSkin freeReskin = new() { Tier = 2, IsPaid = false, PrimaryColor = 0x111111 };
+    private readonly Unlock paidBadge1 = new() { Tier = 1, IsPaid = true, Feature = UnlockType.Badge1 };
+    private readonly ReSkin paidReskin = new() { Tier = 2, IsPaid = true, PrimaryColor = 0x222222 };
+    private readonly Unlock paidBadge2 = new() { Tier = 3, IsPaid = true, Feature = UnlockType.Badge2 };
+    public BattlePassServiceTests()
+    {
+        battlePassRepository = new BattlePassRepository(mem.Db);
+        service = new ObservationService(
+            new ObservationRepository(mem.Db),
+            new CommentRepository(mem.Db),
+            new ProposalRepository(mem.Db),
+            new TaxonRepository(mem.Db),
+            new AuthorRepository(mem.Db),
+            battlePassRepository);
+    }
+    public void Dispose() => mem.Dispose();
+    private async Task SeedTrack()
+    {
+        mem.Db.battlePass.AddRange(freeGif, freeReskin, paidBadge1, paidReskin, paidBadge2);
+        await mem.Db.SaveChangesAsync();
+    }
+    private async Task<int> CreateAuthor(int tier = 0, bool premium = false)
+    {
+        var author = new Author
+        {
+            Name = $"user_{Guid.NewGuid():N}",
+            Email = $"{Guid.NewGuid():N}@test.dk",
+            BattlePassTier = tier,
+            BattlePassUpgraded = premium
+        };
+        mem.Db.users.Add(author);
+        await mem.Db.SaveChangesAsync();
+        return author.Id;
+    }
+    // EquipReskin uses ExecuteUpdate, which bypasses EF's change tracker, so always read fresh from the DB.
+    private Task<Author> ReadAuthor(int id) => mem.Db.users.AsNoTracking().SingleAsync(a => a.Id == id);
+    
+    [Fact]
+    public async Task RepositoryFindsItemByTierAndTrack()
+    {
+        await SeedTrack();
+
+        var item = await battlePassRepository.getBattlePassItem(2, isPaid: true);
+
+        var reskin = Assert.IsType<ReSkin>(item);
+        Assert.Equal(0x222222u, reskin.PrimaryColor);
+    }
+
+    [Fact]
+    public async Task RepositoryReturnsNullForEmptySlot()
+    {
+        await SeedTrack();
+
+        Assert.Null(await battlePassRepository.getBattlePassItem(3, isPaid: false));
+    }
+
+    [Fact]
+    public async Task DatabaseRejectsTwoItemsInSameSlot()
+    {
+        await SeedTrack();
+        mem.Db.battlePass.Add(new Unlock { Tier = 1, IsPaid = false, Feature = UnlockType.Emote });
+
+        await Assert.ThrowsAsync<DbUpdateException>(() => mem.Db.SaveChangesAsync());
+    }
+}
