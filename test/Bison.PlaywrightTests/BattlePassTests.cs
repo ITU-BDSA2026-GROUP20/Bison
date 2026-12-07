@@ -81,7 +81,7 @@ public class BattlePassTests : PageTest
         await AddXpButton.ClickAsync();
         await Expect(Page.GetByText("Tier 1: 0 / 100 XP")).ToBeVisibleAsync();
     }
-    
+
         [Test]
     public async Task UnlockPremiumDisablesTheButton()
     {
@@ -93,5 +93,37 @@ public class BattlePassTests : PageTest
         var unlocked = Page.GetByRole(AriaRole.Button, new() { Name = "Premium unlocked" });
         await Expect(unlocked).ToBeVisibleAsync();
         await Expect(unlocked).ToBeDisabledAsync();
+    }
+        [Test]
+    public async Task ReskinsAreLockedForNewUser()
+    {
+        await Login();
+        await GotoBattlePass();
+
+        await Expect(FirstFreeReskin).ToBeDisabledAsync();
+        await Expect(FirstPaidReskin).ToBeDisabledAsync();
+    }
+
+    [Test]
+    public async Task ReachingTier2UnlocksFreeButNotPaidReskin()
+    {
+        await Login();
+        await GotoBattlePass();
+
+        await AddXp(4);
+        await Expect(FirstFreeReskin).ToBeEnabledAsync();
+        await Expect(FirstPaidReskin).ToBeDisabledAsync();
+    }
+
+    [Test]
+    public async Task PremiumUnlocksPaidReskinAtSameTier()
+    {
+        await Login();
+        await GotoBattlePass();
+
+        await AddXp(4);
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Unlock premium" }).ClickAsync();
+
+        await Expect(FirstPaidReskin).ToBeEnabledAsync();
     }
 }
