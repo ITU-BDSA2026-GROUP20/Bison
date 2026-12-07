@@ -15,6 +15,17 @@
             {
                 <li>
                     <p>
+                        @* Display the photo on the right if it exists *@
+                        @if (ob.PhotoName is not null)
+                        {
+                            <span class="photo-with-license">
+                                <img class="photo" src="/uploads/@ob.PhotoName" alt="Observation photo" />
+                                @if (ob.License is not null)
+                                {
+                                    <small>License: @(ob.License.Value.ToString().Replace("CC_", "CC ").Replace('_', '-')) 4.0</small>
+                                }
+                            </span>
+                        }
                         <strong>
                             <a href="/obs/@ob.AuthorId">@ob.AuthorName</a>
                             @BadgeIcon.Render(ob.AuthorBadge)
@@ -25,16 +36,6 @@
                     <p>
                         <small>&mdash; @ob.TaxonName</small>
                     </p>
-                    @if (ob.PhotoName is not null)
-                    {
-                        <p>
-                            <img src="/uploads/@ob.PhotoName" alt="Observation photo" />
-                        </p>
-                        @if (ob.License is not null)
-                        {
-                            <p>License: @(ob.License.Value.ToString().Replace("CC_", "CC ").Replace('_', '-')) 4.0</p>
-                        }
-                    }
                 </li>
             }
         </ul>
