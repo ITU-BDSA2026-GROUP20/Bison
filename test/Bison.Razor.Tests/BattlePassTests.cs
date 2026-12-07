@@ -297,4 +297,35 @@ public class BattlePassServiceTests : IDisposable
         Assert.True(withGif!.CanEmbedGifs);
         Assert.False(withoutGif!.CanEmbedGifs);
 }
+
+    [Fact]
+    public async Task EquipUnlockedFreeReskinSucceeds()
+    {
+        await SeedTrack();
+        int id = await CreateAuthor(tier: 2);
+
+        Assert.True(await service.EquipReskin(id, freeReskin.Id));
+        Assert.Equal(freeReskin.Id, (await ReadAuthor(id)).EquippedReskinId);
+    }
+
+    [Fact]
+    public async Task EquipPaidReskinWithPremiumSucceeds()
+    {
+        await SeedTrack();
+        int id = await CreateAuthor(tier: 2, premium: true);
+
+        Assert.True(await service.EquipReskin(id, paidReskin.Id));
+        Assert.Equal(paidReskin.Id, (await ReadAuthor(id)).EquippedReskinId);
+    }
+
+    [Fact]
+    public async Task EquipNullUnequips()
+    {
+        await SeedTrack();
+        int id = await CreateAuthor(tier: 2);
+        await service.EquipReskin(id, freeReskin.Id);
+
+        Assert.True(await service.EquipReskin(id, null));
+        Assert.Null((await ReadAuthor(id)).EquippedReskinId);
+    }
 }
