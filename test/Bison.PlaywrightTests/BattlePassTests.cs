@@ -94,6 +94,7 @@ public class BattlePassTests : PageTest
         await Expect(unlocked).ToBeVisibleAsync();
         await Expect(unlocked).ToBeDisabledAsync();
     }
+
         [Test]
     public async Task ReskinsAreLockedForNewUser()
     {
@@ -125,5 +126,37 @@ public class BattlePassTests : PageTest
         await Page.GetByRole(AriaRole.Button, new() { Name = "Unlock premium" }).ClickAsync();
 
         await Expect(FirstPaidReskin).ToBeEnabledAsync();
+    }
+
+        [Test]
+    public async Task EquippedReskinIsSavedAcrossReloads()
+    {
+        await Login();
+        await GotoBattlePass();
+        await AddXp(4);
+        
+        var response = await Page.RunAndWaitForResponseAsync(
+            () => FirstFreeReskin.ClickAsync(),
+            r => r.Url.Contains("handler=Equip"));
+        Assert.That(response.Status, Is.EqualTo(204));
+        await Expect(FirstFreeReskin).ToHaveAttributeAsync("aria-pressed", "true");
+
+        await Page.ReloadAsync();
+
+        await Expect(FirstFreeReskin).ToHaveAttributeAsync("aria-pressed", "true");
+    }
+
+    [Test]
+    public async Task ClickingEquippedReskinAgainUnequipsIt()
+    {
+        await Login();
+        await GotoBattlePass();
+        await AddXp(4);
+        await Page.RunAndWaitForResponseAsync(() => FirstFreeReskin.ClickAsync(), r => r.Url.Contains("handler=Equip"));
+
+        await Page.RunAndWaitForResponseAsync(() => FirstFreeReskin.ClickAsync(), r => r.Url.Contains("handler=Equip"));
+        await Page.ReloadAsync();
+
+        await Expect(FirstFreeReskin).ToHaveAttributeAsync("aria-pressed", "false");
     }
 }
