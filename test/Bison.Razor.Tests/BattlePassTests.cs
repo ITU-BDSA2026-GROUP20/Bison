@@ -50,7 +50,7 @@ public class AuthorBattlePassTests
     [InlineData(UnlockType.Badge1, "💙")]
     [InlineData(UnlockType.Badge2, "❤️")]
     [InlineData(UnlockType.Badge3, "🖤")]
-    
+
     public void RendersOnlyTheBadgeIcon(UnlockType badge, string icon)
     {
         Assert.Equal($"<span title=\"Battle pass badge\">{icon}</span>", Html(BadgeIcon.Render(badge)));
@@ -62,6 +62,39 @@ public class AuthorBattlePassTests
     public void RendersNothingForNonBadges(UnlockType? badge)
     {
         Assert.Equal(string.Empty, Html(BadgeIcon.Render(badge)));
+    }
+}
+// The real initializer runs migrations, so it needs a database that has NOT been EnsureCreated.
+public class BattlePassInitializerTests
+{
+    [Fact]
+    public async Task InitializeSeedsItemsExactlyOnce()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = new Database(new DbContextOptionsBuilder<Database>().UseSqlite(connection).Options);
+        var initializer = new BattlePassInitializer(db);
+
+        await initializer.InitializeAsync();
+        int afterFirstRun = await db.battlePass.CountAsync();
+        await initializer.InitializeAsync();
+
+        Assert.True(afterFirstRun > 0);
+        Assert.Equal(afterFirstRun, await db.battlePass.CountAsync());
+    }
+
+    [Fact]
+    public async Task SeededTrackHasAtMostOneFreeAndOnePaidItemPerTier()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = new Database(new DbContextOptionsBuilder<Database>().UseSqlite(connection).Options);
+        await new BattlePassInitializer(db).InitializeAsync();
+
+        var items = await db.battlePass.ToListAsync();
+
+        Assert.All(items, i => Assert.True(i.Tier >= 1));
+        Assert.Equal(items.Count, items.Select(i => (i.Tier, i.IsPaid)).Distinct().Count());
     }
 }
 }
