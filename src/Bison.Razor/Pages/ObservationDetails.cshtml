@@ -14,91 +14,101 @@
             @if (Model.Observation != null)
             {
                 <p>
-                    @* Display the observation *@
-                    <strong>
-                        <a href="/ob/@Model.Observation.Id">@Model.Observation.Id</a>
-                    </strong>
-                    @Model.Observation.AuthorName
-                    @BadgeIcon.Render(Model.Observation.AuthorBadge)
-                    @Model.Observation.Text
-                    <small>&mdash; @Model.Observation.TimeStamp</small>
-                </p>
-                <p>
-                    <small>&mdash; @Model.Observation.TaxonName</small>
-                </p>
-                @if (Model.Observation.PhotoName is not null)
-                {
-                    <p>
-                        <img src="/uploads/@Model.Observation.PhotoName" alt="Observation photo" />
-                    </p>
-                }
-            }
-
-            @* Display the proposals and comments *@
-            <p>Proposals:</p>
-            @if (!Model.Proposals.Any())
-            {
-                <em>There are no Proposals so far.</em>
-            } else
-            {
-                @foreach (var ob in Model.Proposals)
-                {   
-                    if (ob.TaxonName is null)
-                        continue;
-                    <p>
-                    <strong><a href="/obs/@ob.AuthorId">@ob.AuthorName</a> @BadgeIcon.Render(ob.AuthorBadge)</strong>
-                    proposed <em>@ob.TaxonName</em>
-                    @RichText.Linkify(ob.Text, ob.CanEmbedGifs)
-                    <small>&mdash; @ob.TimeStamp</small>
-                    </p>
-                }
-            }
-            <p>Comments:</p>
-            @if (!Model.Comments.Any())
-            {
-                <em>There are no Comments so far.</em>
-            } else
-            {
-                @foreach (var ob in Model.Comments)
-                {
-                <p>
-                <strong><a href="/obs/@ob.AuthorId">@ob.AuthorName</a> @BadgeIcon.Render(ob.AuthorBadge)</strong>
-                @RichText.Linkify(ob.Text, ob.CanEmbedGifs)
-                <small>&mdash; @ob.TimeStamp</small>
-                </p>
-                }
-            }
-        </li>
-    </ul>
-
-    @if (SignInManager.IsSignedIn(User))
-    {
-        <div class="observationbox">
-            <h3>Propose a taxon</h3>
-            <form method="post" asp-page-handler="Proposal" asp-route-id="@Model.Id">
-                <p>
-                    <label asp-for="ProposalTaxonId">Taxon</label>
-                    <select asp-for="ProposalTaxonId" required style="max-width: 200px; width: 100%;">
-                        <option value="">Choose a taxon</option>
-                        @foreach (var taxon in Model.Taxons)
-                        {
-                            <option value="@taxon.Id">@taxon.VernacularName</option>
+                    @* Display the photo on the right if it exists *@
+                    @if (Model.Observation.PhotoName is not null)
+                    {
+                        <span class="photo-with-license">
+                            <img class="photo" src="/uploads/@Model.Observation.PhotoName" alt="Observation photo" />
+                            @if (Model.Observation.License is not null)
+                            {
+                                <small>License: @(Model.Observation.License.Value.ToString().Replace("CC_", "CC ").Replace('_',
+                                                            '-')) 4.0</small>
+                                }
+                            </span>
                         }
-                    </select>
-                </p>
-                <input style="float: left" type="text" asp-for="ProposalText" maxlength="500" placeholder="Why do you think so? (optional)">
-                <input type="submit" value="Propose">
-                <span asp-validation-for="ProposalText"></span>
-            </form>
-        </div>
-        <div class="observationbox">
-            <h3>Add a comment</h3>
-            <form method="post" asp-page-handler="Comment" asp-route-id="@Model.Id">
-                <label asp-for="CommentText">Comment</label>
-                <input style="float: left" type="text" asp-for="CommentText" maxlength="500" required>
-                <input type="submit" value="Comment">
-                <span asp-validation-for="CommentText"></span>
-            </form>
-        </div>
-    }
-</div>
+                        @* Display the observation *@
+                        <strong>
+                            <a href="/ob/@Model.Observation.Id">@Model.Observation.Id</a>
+                        </strong>
+                        @Model.Observation.AuthorName
+                        @BadgeIcon.Render(Model.Observation.AuthorBadge)
+                        @Model.Observation.Text
+                        <small>&mdash; @Model.Observation.TimeStamp</small>
+
+                    </p>
+                    <p>
+                        <small>&mdash; @Model.Observation.TaxonName</small>
+                    </p>
+                }
+
+                @* Display the proposals and comments *@
+                <p>Proposals:</p>
+                @if (!Model.Proposals.Any())
+                {
+                    <em>There are no Proposals so far.</em>
+                }
+                else
+                {
+                    @foreach (var ob in Model.Proposals)
+                    {
+                        if (ob.TaxonName is null)
+                            continue;
+                        <p>
+                            <strong><a href="/obs/@ob.AuthorId">@ob.AuthorName</a> @BadgeIcon.Render(ob.AuthorBadge)</strong>
+                            proposed <em>@ob.TaxonName</em>
+                            @RichText.Linkify(ob.Text, ob.CanEmbedGifs)
+                            <small>&mdash; @ob.TimeStamp</small>
+                        </p>
+                    }
+                }
+                <p>Comments:</p>
+                @if (!Model.Comments.Any())
+                {
+                    <em>There are no Comments so far.</em>
+                }
+                else
+                {
+                    @foreach (var ob in Model.Comments)
+                    {
+                        <p>
+                            <strong><a href="/obs/@ob.AuthorId">@ob.AuthorName</a> @BadgeIcon.Render(ob.AuthorBadge)</strong>
+                            @RichText.Linkify(ob.Text, ob.CanEmbedGifs)
+                            <small>&mdash; @ob.TimeStamp</small>
+                        </p>
+                    }
+                }
+            </li>
+        </ul>
+
+        @if (SignInManager.IsSignedIn(User))
+        {
+            <div class="observationbox">
+                <h3>Propose a taxon</h3>
+                <form method="post" asp-page-handler="Proposal" asp-route-id="@Model.Id">
+                    <p>
+                        <label asp-for="ProposalTaxonId">Taxon</label>
+                        <select asp-for="ProposalTaxonId" required style="max-width: 200px; width: 100%;">
+                            <option value="">Choose a taxon</option>
+                            @foreach (var taxon in Model.Taxons)
+                            {
+                                <option value="@taxon.Id">@taxon.VernacularName</option>
+                            }
+                        </select>
+                    </p>
+                    <input style="float: left" type="text" asp-for="ProposalText" maxlength="500"
+                           placeholder="Why do you think so? (optional)">
+                    <input type="submit" value="Propose">
+                    <span asp-validation-for="ProposalText"></span>
+                </form>
+            </div>
+            <div class="observationbox">
+                <h3>Add a comment</h3>
+                <form method="post" asp-page-handler="Comment" asp-route-id="@Model.Id">
+                    <label asp-for="CommentText">Comment</label>
+                    <input style="float: left" type="text" asp-for="CommentText" maxlength="500" required>
+                    <input type="submit" value="Comment">
+                    <span asp-validation-for="CommentText"></span>
+                </form>
+            </div>
+        }
+    </div>

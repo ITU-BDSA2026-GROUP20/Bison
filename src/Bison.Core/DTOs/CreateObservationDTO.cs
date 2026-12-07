@@ -9,5 +9,6 @@ public record CreateObservationDTO(
     string AuthorEmail,
     int? TaxonId = null,
     int? AuthorId = null,
-    string? PhotoName = null
+    string? PhotoName = null,
+    PhotoLicense? License = null
 );

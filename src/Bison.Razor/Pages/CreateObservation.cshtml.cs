@@ -27,6 +27,8 @@ public class CreateObservationModel : PageModel
     public int? TaxonId { get; set; }
     [BindProperty]
     public IFormFile? Photo { get; set; }
+    [BindProperty]
+    public PhotoLicense? License { get; set; }
     public List<TaxonDTO> Taxons { get; private set; } = new();
 
     public void OnGet() => LoadTaxons();
@@ -42,9 +44,16 @@ public class CreateObservationModel : PageModel
             return Challenge();
 
         // Won't be used if Photo is null
-        string? photoName = null; 
+        string? photoName = null;
         if (Photo is not null)
         {
+            // Validate the photo license
+            if (License is null || !Enum.IsDefined(License.Value))
+            {
+                ModelState.AddModelError(nameof(License),
+                    "Please select a valid photo license.");
+                return Page();
+            }
             // Validate the photo file type
             var ext = Path.GetExtension(Photo.FileName).ToLowerInvariant();
             if (ext is not (".jpg" or ".jpeg" or ".png"))
@@ -54,9 +63,12 @@ public class CreateObservationModel : PageModel
             }
             // Generate unique filename for the photo if it exists
             photoName = $"{Guid.NewGuid()}{ext}";
+            
+            var uploadsDir = Path.Combine("wwwroot", "uploads");
+            Directory.CreateDirectory(uploadsDir); // Ensure the uploads directory exists
 
             // Save the photo to storage
-            var path = Path.Combine("wwwroot", "uploads", photoName!);
+            var path = Path.Combine(uploadsDir, photoName!);
             await using var stream = new FileStream(path, FileMode.Create);
             await Photo!.CopyToAsync(stream);
         }
@@ -69,7 +81,8 @@ public class CreateObservationModel : PageModel
             user.Email ?? user.UserName ?? user.Id,
             TaxonId,
             user.AuthorId,
-            photoName
+            photoName,
+            Photo is not null ? License : null
         );
 
         ObservationDTO? created;

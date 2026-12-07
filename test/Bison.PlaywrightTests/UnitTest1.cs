@@ -186,7 +186,7 @@ public class Tests : PageTest
         await Login();
         await Page.GetByRole(AriaRole.Link,
             new() { Name = "New Observation" }).ClickAsync();
-        var taxon = Page.GetByRole(AriaRole.Combobox);
+        var taxon = Page.Locator("#TaxonId");
         await taxon.SelectOptionAsync(new SelectOptionValue
         { Label = "Amerikansk rørdrum" });
         await Expect(taxon.Locator("option:checked"))
@@ -266,7 +266,7 @@ public class Tests : PageTest
                 "() => window.xssExecuted === true"),
             Is.False);
     }
-    
+
     [Test]
     public async Task ProposalPreventsXss()
     {
@@ -297,5 +297,56 @@ public class Tests : PageTest
             await Page.EvaluateAsync<bool>(
                 "() => window.xssExecuted === true"),
             Is.False);
+    }
+
+    [Test]
+    public async Task ObservationWithPhotoAndLicense()
+    {
+        await Login();
+        await Page.GotoAsync($"{server.BaseUrl}/new");
+
+        await Page.Locator("#Text").FillAsync("Photo license test");
+
+        await Page.Locator("#Photo").SetInputFilesAsync(new FilePayload
+        {
+            Name = "test.png",
+            MimeType = "image/png",
+            Buffer = Convert.FromBase64String(
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC")
+        });
+
+        await Page.Locator("#License").SelectOptionAsync("CC_BY_NC");
+
+        await Page.GetByRole(AriaRole.Button,
+            new() { Name = "Post observation" }).ClickAsync();
+
+        await Expect(Page.GetByAltText("Observation photo"))
+            .ToBeVisibleAsync();
+
+        await Expect(Page.GetByText("License: CC BY-NC 4.0"))
+            .ToBeVisibleAsync();
+    }
+
+    [Test]
+    public async Task ObservationWithPhotoWithoutLicense()
+    {
+        await Login();
+        await Page.GotoAsync($"{server.BaseUrl}/new");
+
+        await Page.Locator("#Text").FillAsync("Missing license test");
+
+        await Page.Locator("#Photo").SetInputFilesAsync(new FilePayload
+        {
+            Name = "test.png",
+            MimeType = "image/png",
+            Buffer = Convert.FromBase64String(
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC")
+        });
+
+        await Page.GetByRole(AriaRole.Button,
+            new() { Name = "Post observation" }).ClickAsync();
+
+        await Expect(Page.GetByText("Please select a valid photo license."))
+            .ToBeVisibleAsync();
     }
 }
