@@ -220,7 +220,7 @@ public class BattlePassServiceTests : IDisposable
 
         Assert.True((await ReadAuthor(id)).BattlePassUpgraded);
     }
-    
+
         [Fact]
     public async Task PostingAnObservationGives50Xp()
     {
@@ -259,4 +259,42 @@ public class BattlePassServiceTests : IDisposable
 
         Assert.Equal(20, (await ReadAuthor(proposer)).CurrentXP);
     }
+        [Fact]
+    public async Task ObservationShowsHighestUnlockedBadge()
+    {
+        await SeedTrack();
+        int id = await CreateAuthor(tier: 3, premium: true);
+
+        var created = await service.AddObservation(new CreateObservationDTO("A heron", "x", (await ReadAuthor(id)).Email, AuthorId: id));
+
+        Assert.Equal(UnlockType.Badge2, created!.AuthorBadge);
+    }
+
+    [Fact]
+    public async Task ObservationShowsNoBadgeWithoutPremium()
+    {
+        await SeedTrack();
+        int id = await CreateAuthor(tier: 3, premium: false);
+
+        var created = await service.AddObservation(new CreateObservationDTO("A heron", "x", (await ReadAuthor(id)).Email, AuthorId: id));
+
+        Assert.Null(created!.AuthorBadge);
+    }
+
+    [Fact]
+    public async Task GifEmbeddingRequiresTheGifUnlock()
+    {
+        await SeedTrack();
+        int poster = await CreateAuthor();
+        var observation = await service.AddObservation(
+            new CreateObservationDTO("A heron", "p", (await ReadAuthor(poster)).Email, AuthorId: poster));
+        int unlocked = await CreateAuthor(tier: 1);
+        int locked = await CreateAuthor(tier: 0);
+
+        var withGif = await service.AddComment(new CreateCommentDTO(observation!.Id, "a", "u", (await ReadAuthor(unlocked)).Email, unlocked));
+        var withoutGif = await service.AddComment(new CreateCommentDTO(observation.Id, "b", "l", (await ReadAuthor(locked)).Email, locked));
+
+        Assert.True(withGif!.CanEmbedGifs);
+        Assert.False(withoutGif!.CanEmbedGifs);
+}
 }
