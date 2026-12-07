@@ -81,4 +81,17 @@ public class BattlePassTests : PageTest
         await AddXpButton.ClickAsync();
         await Expect(Page.GetByText("Tier 1: 0 / 100 XP")).ToBeVisibleAsync();
     }
+    
+        [Test]
+    public async Task UnlockPremiumDisablesTheButton()
+    {
+        await Login();
+        await GotoBattlePass();
+
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Unlock premium" }).ClickAsync();
+
+        var unlocked = Page.GetByRole(AriaRole.Button, new() { Name = "Premium unlocked" });
+        await Expect(unlocked).ToBeVisibleAsync();
+        await Expect(unlocked).ToBeDisabledAsync();
+    }
 }
