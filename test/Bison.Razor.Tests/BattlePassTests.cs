@@ -220,4 +220,43 @@ public class BattlePassServiceTests : IDisposable
 
         Assert.True((await ReadAuthor(id)).BattlePassUpgraded);
     }
+    
+        [Fact]
+    public async Task PostingAnObservationGives50Xp()
+    {
+        int id = await CreateAuthor();
+        var email = (await ReadAuthor(id)).Email;
+
+        await service.AddObservation(new CreateObservationDTO("A heron", "x", email, AuthorId: id));
+
+        Assert.Equal(50, (await ReadAuthor(id)).CurrentXP);
+    }
+
+    [Fact]
+    public async Task CommentingGives10Xp()
+    {
+        int poster = await CreateAuthor();
+        var observation = await service.AddObservation(
+            new CreateObservationDTO("A heron", "p", (await ReadAuthor(poster)).Email, AuthorId: poster));
+        int commenter = await CreateAuthor();
+
+        await service.AddComment(new CreateCommentDTO(observation!.Id, "Nice!", "c", (await ReadAuthor(commenter)).Email, commenter));
+
+        Assert.Equal(10, (await ReadAuthor(commenter)).CurrentXP);
+    }
+
+    [Fact]
+    public async Task ProposingGives20Xp()
+    {
+        mem.Db.taxons.Add(new Taxon { TaxonId = 9001, VernacularName = "Testfugl" });
+        await mem.Db.SaveChangesAsync();
+        int poster = await CreateAuthor();
+        var observation = await service.AddObservation(
+            new CreateObservationDTO("A bird", "p", (await ReadAuthor(poster)).Email, AuthorId: poster));
+        int proposer = await CreateAuthor();
+
+        await service.AddProposal(new CreateProposalDTO(observation!.Id, 9001, "Looks like it", "q", (await ReadAuthor(proposer)).Email, proposer));
+
+        Assert.Equal(20, (await ReadAuthor(proposer)).CurrentXP);
+    }
 }
