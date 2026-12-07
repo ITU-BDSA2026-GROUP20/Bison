@@ -66,4 +66,19 @@ public class BattlePassTests : PageTest
         await Expect(Page.Locator(".tier").First).ToBeVisibleAsync();
         await Expect(AddXpButton).ToBeHiddenAsync();
     }
+    
+        [Test]
+    public async Task AddingXpFillsTheBarAndLevelsUp()
+    {
+        await Login();
+        await GotoBattlePass();
+
+        await Expect(Page.GetByText("/ 100 XP")).ToBeHiddenAsync();
+
+        await AddXpButton.ClickAsync();
+        await Expect(Page.GetByText("Tier 0: 50 / 100 XP")).ToBeVisibleAsync();
+
+        await AddXpButton.ClickAsync();
+        await Expect(Page.GetByText("Tier 1: 0 / 100 XP")).ToBeVisibleAsync();
+    }
 }
