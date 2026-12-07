@@ -28,6 +28,16 @@
             <label asp-for="Photo"></label>
             <input type="file" asp-for="Photo" accept="image/png, image/jpeg" />
             <span asp-validation-for="Photo"></span>
+            @* Photo preview handler *@
+            <img id="photoPreview" class="photo-preview" alt="Photo preview" hidden />
+            <script>
+                document.getElementById('Photo').addEventListener('change', e => {
+                    const preview = document.getElementById('photoPreview');
+                    const file = e.target.files[0];
+                    preview.hidden = !file?.type.startsWith('image/');
+                    if (!preview.hidden) preview.src = URL.createObjectURL(file);
+                });
+            </script>
         </p>
         <button type="submit">Post observation</button>
     </form>

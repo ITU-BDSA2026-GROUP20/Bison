@@ -54,9 +54,12 @@ public class CreateObservationModel : PageModel
             }
             // Generate unique filename for the photo if it exists
             photoName = $"{Guid.NewGuid()}{ext}";
+            
+            var uploadsDir = Path.Combine("wwwroot", "uploads");
+            Directory.CreateDirectory(uploadsDir); // Ensure the uploads directory exists
 
             // Save the photo to storage
-            var path = Path.Combine("wwwroot", "uploads", photoName!);
+            var path = Path.Combine(uploadsDir, photoName!);
             await using var stream = new FileStream(path, FileMode.Create);
             await Photo!.CopyToAsync(stream);
         }
