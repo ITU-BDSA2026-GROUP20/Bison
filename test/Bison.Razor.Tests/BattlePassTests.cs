@@ -207,7 +207,9 @@ public class BattlePassServiceTests : IDisposable
         await service.AddXp(id, "x", email, 50);
         await service.AddXp(id, "x", email, 50);
 
-        Assert.Equal(1, (await ReadAuthor(id)).BattlePassTier);
+        var author = await ReadAuthor(id);
+        Assert.Equal(1, author.BattlePassTier);
+        Assert.Equal(0, author.CurrentXP); // XP resets when you level up
     }
 
     [Fact]
