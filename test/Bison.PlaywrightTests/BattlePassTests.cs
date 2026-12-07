@@ -1,0 +1,69 @@
+using Microsoft.Playwright;
+using Microsoft.Playwright.NUnit;
+
+namespace Bison.PlaywrightTests;
+
+[TestFixture]
+public class BattlePassTests : PageTest
+{
+    private BisonServer server = null!;
+
+    [OneTimeSetUp]
+    public async Task StartBison() => server = await BisonServer.StartAsync();
+
+    [OneTimeTearDown]
+    public async Task StopBison()
+    {
+        if (server is not null) await server.DisposeAsync();
+    }
+
+    // Registers a new user, so that every test starts at tier 0 with no premium.
+    private async Task Login()
+    {
+        string email = $"bp-{Guid.NewGuid():N}@test.dk";
+        await Page.GotoAsync($"{server.BaseUrl}/Identity/Account/Register");
+        await Page.GetByLabel("Email").FillAsync(email);
+        await Page.GetByLabel("Password", new() { Exact = true }).FillAsync("Test1234!");
+        await Page.GetByLabel("Confirm Password").FillAsync("Test1234!");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Register", Exact = true }).ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Button, new() { Name = "Logout" })).ToBeVisibleAsync();
+    }
+
+    private async Task GotoBattlePass() => await Page.GotoAsync($"{server.BaseUrl}/BattlePass");
+
+    private ILocator AddXpButton => Page.GetByRole(AriaRole.Button, new() { Name = "Add 50 XP" });
+
+    private int xpClicks;
+    private async Task AddXp(int clicks)
+    {
+        for (int i = 0; i < clicks; i++)
+        {
+            await AddXpButton.ClickAsync();
+            xpClicks++;
+            int total = xpClicks * 50;
+            await Expect(Page.GetByText($"Tier {total / 100}: {total % 100} / 100 XP")).ToBeVisibleAsync();
+        }
+    }
+
+    [SetUp]
+    public void ResetXpCounter() => xpClicks = 0;
+    private ILocator FirstFreeReskin => Page.Locator(".cell--free.cell--reskin").First;
+    private ILocator FirstPaidReskin => Page.Locator(".cell--paid.cell--reskin").First;
+
+    [Test]
+    public async Task BattlePassLinkVisibleWhenLoggedIn()
+    {
+        await Login();
+        await Expect(Page.GetByRole(AriaRole.Link, new() { Name = "Battle Pass" })).ToBeVisibleAsync();
+    }
+
+    [Test]
+    public async Task TrackIsVisibleButActionsHiddenWhenLoggedOut()
+    {
+        await GotoBattlePass();
+
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Bison Battle Pass" })).ToBeVisibleAsync();
+        await Expect(Page.Locator(".tier").First).ToBeVisibleAsync();
+        await Expect(AddXpButton).ToBeHiddenAsync();
+    }
+}
