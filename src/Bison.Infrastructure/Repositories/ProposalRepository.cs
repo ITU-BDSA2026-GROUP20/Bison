@@ -21,11 +21,11 @@ public class ProposalRepository : IProposalRepository
 
         return await query.OrderBy(p => p.TimeStamp).ToListAsync();
     }
-    public async Task<IReadOnlyList<Proposal>> GetProposals(Author user)
+    public async Task<IReadOnlyList<Proposal>> GetProposals(Author author)
     {
         IQueryable<Proposal> query = database.proposals.Include(p => p.Author).Include(p => p.Taxon);
-        if (user is not null)
-            query = query.Where(p => p.Author == user);
+        if (author is not null)
+            query = query.Where(p => p.Author == author);
 
         return await query.OrderBy(p => p.TimeStamp).ToListAsync();
     }
