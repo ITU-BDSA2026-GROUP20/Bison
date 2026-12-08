@@ -1,4 +1,5 @@
 namespace Bison.Core.models;
+using Bison.Core.models.BattlePass;
 public record AuthorDTO(
     int Id,
     string Name,
@@ -6,5 +7,6 @@ public record AuthorDTO(
     int BattlePassTier,
     bool BattlePassUpgraded,
     int CurrentXP,
-    bool? EquippedReskin
+    int? EquippedReskinId,
+    ReSkin? EquippedReskin
 );
