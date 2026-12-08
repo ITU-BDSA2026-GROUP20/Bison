@@ -72,9 +72,10 @@ public class ObservationService : IObservationService
         return ToObservationDTO(observation);
     }
     public List<CommentDTO> GetComments(int id) => commentRepository.GetComments(id).GetAwaiter().GetResult().Select(ToCommentDTO).ToList();
+    public List<CommentDTO> GetComments(Author author) => commentRepository.GetComments(author).GetAwaiter().GetResult().Select(ToCommentDTO).ToList();
 
     public List<ProposalDTO> GetProposals(int id) => proposalRepository.GetProposals(id).GetAwaiter().GetResult().Select(ToProposalDTO).ToList();
-
+    public List<ProposalDTO> GetProposals(Author author) => proposalRepository.GetProposals(author).GetAwaiter().GetResult().Select(ToProposalDTO).ToList();
     public List<TaxonDTO> GetUniqueTaxons()
     {
         return taxonRepository.GetTaxons()
