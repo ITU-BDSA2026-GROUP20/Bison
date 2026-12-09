@@ -12,10 +12,10 @@ public class UserInformationModel : PageModel
 {
     private readonly IObservationService service;
     private readonly UserManager<ApplicationUser> userManager;
-    required public Author author { get; set; }
-    required public List<ObservationDTO> observations { get; set; }
-    required public List<CommentDTO> comments { get; set; }
-    required public List<ProposalDTO> proposals { get; set; }
+    required public Author? Author { get; set; }
+    required public List<ObservationDTO> Observations { get; set; }
+    required public List<CommentDTO> Comments { get; set; }
+    required public List<ProposalDTO> Proposals { get; set; }
 
     public UserInformationModel(IObservationService ser, UserManager<ApplicationUser> usrMgr)
     {
@@ -26,13 +26,16 @@ public class UserInformationModel : PageModel
     public async Task<ActionResult> OnGetAsync()
     {
         var user = await userManager.GetUserAsync(User);
-        if (user is null || user.AuthorId is not int authorId)
+        if (user is null)
             return Challenge();
 
-        author = service.GetAuthor(authorId);
-        observations = service.GetObservations(authorId);
-        comments = service.GetComments(author);
-        proposals = service.GetProposals(author);
+        if (user.AuthorId is int authorId)
+        {
+            Author = service.GetAuthor(authorId);
+            Observations = service.GetObservations(authorId);
+            Comments = service.GetComments(Author);
+            Proposals = service.GetProposals(Author);
+        }
 
         return Page();
     }
