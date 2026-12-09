@@ -6,5 +6,6 @@ public record CommentDTO(
     string Text,
     string TimeStamp,
     bool CanEmbedGifs,
-    UnlockType? AuthorBadge
+    UnlockType? AuthorBadge,
+    int ObservationId
 );

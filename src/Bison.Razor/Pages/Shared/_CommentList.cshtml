@@ -1,0 +1,24 @@
+@using Bison.Core.models
+@model List<CommentDTO>
+
+<ul class="observations comments">
+    @* Display the comments *@
+    @if (!Model.Any())
+    {
+        <em>There are no Comments so far.</em>
+    }
+    else
+    {
+        @foreach (var c in Model)
+        {
+            <li>
+                <p>
+                    <strong><a href="/obs/@c.AuthorId">@c.AuthorName</a> @BadgeIcon.Render(c.AuthorBadge)</strong>
+                    @RichText.Linkify(c.Text, c.CanEmbedGifs)
+                    <small>&mdash; @c.TimeStamp</small>
+                    <a class="observationlink" href="/ob/@c.ObservationId"></a>
+                </p>
+            </li>
+        }
+    }
+</ul>
