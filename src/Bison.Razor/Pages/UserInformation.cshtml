@@ -9,6 +9,25 @@
 }
 <div>
     <h2> About Me </h2>
+    <h3> Account Information </h3>
+    @if (Model.user is null)
+    {
+        <p>User information is not available.</p>
+    }
+    else
+    {
+        @if (Model.user.UserName == Model.user.Email)
+        {
+            <p>Username/Email: @Model.user.UserName</p>
+        }
+        else
+        {
+            <p>Username: @Model.user.UserName</p>
+            <p>Email: @Model.user.Email</p>
+        }
+    }
+
+    <h3> Author Information </h3>
     @if (Model.Author is null)
     {
         <p>Author information is not available.</p>
@@ -45,6 +64,7 @@
 
         <h3>Proposals:</h3>
         <partial name="_ProposalList" model="Model.Proposals" />
-    }
 
+        <a asp-page-handler="Download">Download my data</a>
+    }
 </div>
