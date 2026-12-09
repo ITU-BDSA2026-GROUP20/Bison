@@ -73,27 +73,27 @@ public class UserInformationModel : PageModel
             sb.AppendLine($"Equipped Reskin Secondary Color Code: {Author.EquippedReskin?.SecondaryColor ?? null}");
             sb.AppendLine($"Equipped Reskin Background Color Code: {Author.EquippedReskin?.BackgroundColor ?? null}");
             sb.AppendLine($"Equipped Reskin Text Color Code: {Author.EquippedReskin?.TextColor ?? null}");
-        }
 
-        sb.AppendLine();
-        sb.AppendLine($"=== OBSERVATIONS ({Observations.Count}) ===");
-        foreach (var o in Observations)
-        {
-            sb.AppendLine($"[{o.TimeStamp:yyyy-MM-dd HH:mm}] #{o.Id}");
-            sb.AppendLine($"  Text: {o.Text}");
-            sb.AppendLine($"  Taxon: {o.TaxonName ?? "Unknown"}");
-            if (o.PhotoName is not null) sb.AppendLine($"  Photo: {o.PhotoName}");
             sb.AppendLine();
+            sb.AppendLine($"=== OBSERVATIONS ({Observations.Count}) ===");
+            foreach (var o in Observations)
+            {
+                sb.AppendLine($"[{o.TimeStamp:yyyy-MM-dd HH:mm}] #{o.Id}");
+                sb.AppendLine($"  Text: {o.Text}");
+                sb.AppendLine($"  Taxon: {o.TaxonName ?? "Unknown"}");
+                if (o.PhotoName is not null) sb.AppendLine($"  Photo: {o.PhotoName}");
+                sb.AppendLine();
+            }
+
+            sb.AppendLine($"=== COMMENTS ({Comments.Count}) ===");
+            foreach (var c in Comments)
+                sb.AppendLine($"[{c.TimeStamp:yyyy-MM-dd HH:mm}] {c.Text}");
+
+            sb.AppendLine();
+            sb.AppendLine($"=== PROPOSALS ({Proposals.Count}) ===");
+            foreach (var p in Proposals)
+                sb.AppendLine($"[{p.TimeStamp:yyyy-MM-dd HH:mm}] Proposed {p.TaxonName}: {p.Text}");
         }
-
-        sb.AppendLine($"=== COMMENTS ({Comments.Count}) ===");
-        foreach (var c in Comments)
-            sb.AppendLine($"[{c.TimeStamp:yyyy-MM-dd HH:mm}] {c.Text}");
-
-        sb.AppendLine();
-        sb.AppendLine($"=== PROPOSALS ({Proposals.Count}) ===");
-        foreach (var p in Proposals)
-            sb.AppendLine($"[{p.TimeStamp:yyyy-MM-dd HH:mm}] Proposed {p.TaxonName}: {p.Text}");
 
         var bytes = new UTF8Encoding(false).GetBytes(sb.ToString());
         return File(bytes, "text/plain; charset=utf-8", "bison-my-data.txt");
