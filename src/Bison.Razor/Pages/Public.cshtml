@@ -20,41 +20,6 @@
             }
         </select>
     </form>
-    @if (Model.Observations.Any())
-    {
-        <ul id="messagelist" class="observations">
-            @foreach (var obs in Model.Observations)
-            {
-                <li>
-                    <p>
-                        @* Display the photo on the right if it exists *@
-                        @if (obs.PhotoName is not null)
-                        {
-                            <span class="photo-with-license">
-                                <img class="photo" src="/uploads/@obs.PhotoName" alt="Observation photo" />
-                                @if (obs.License is not null)
-                                {
-                                    <small>License: @(obs.License.Value.ToString().Replace("CC_", "CC ").Replace('_', '-')) 4.0</small>
-                                }
-                            </span>
-                        }
-                        <strong>
-                            <a href="/obs/@obs.AuthorId">@obs.AuthorName</a>
-                            @BadgeIcon.Render(obs.AuthorBadge)
-                        </strong>
-                        <a class="observationlink" href="/ob/@obs.Id">@obs.Text</a>
-                        <small>&mdash; @obs.TimeStamp</small>
-                    </p>
-                    <p>
-                        <small>&mdash; @obs.TaxonName</small>
-                    </p>
-
-                </li>
-            }
-        </ul>
-    }
-    else
-    {
-        <em>There are no observations so far.</em>
-    }
+    @*  Display the list of observations *@
+    <partial name="_ObservationList" model="Model.Observations" />
 </div>
