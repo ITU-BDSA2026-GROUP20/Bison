@@ -218,6 +218,88 @@ public class Tests : PageTest
     }
 
     [Test]
+    public async Task ObservationPreventsXss()
+    {
+        await Login();
+        await Page.GotoAsync($"{server.BaseUrl}/new");
+
+        string xss = "<script>window.xssExecuted = true;</script>";
+
+        await Page.Locator("#Text").FillAsync(xss);
+        await Page.GetByRole(AriaRole.Button, new()
+        {
+            Name = "Post observation"
+        }).ClickAsync();
+
+        await Expect(Page.GetByText(xss)).ToBeVisibleAsync();
+
+        Assert.That(
+            await Page.EvaluateAsync<bool>(
+                "() => window.xssExecuted === true"),
+            Is.False);
+    }
+    [Test]
+    public async Task CommentPreventsXss()
+    {
+        await Login();
+        await Page.GotoAsync($"{server.BaseUrl}/new");
+
+        await Page.Locator("#Text").FillAsync("Observation for XSS test");
+        await Page.GetByRole(AriaRole.Button, new()
+        {
+            Name = "Post observation"
+        }).ClickAsync();
+
+        string xss = "<script>window.xssExecuted = true;</script>";
+
+        await Page.Locator("#CommentText").FillAsync(xss);
+        await Page.GetByRole(AriaRole.Button, new()
+        {
+            Name = "Comment",
+            Exact = true
+        }).ClickAsync();
+
+        await Expect(Page.GetByText(xss)).ToBeVisibleAsync();
+
+        Assert.That(
+            await Page.EvaluateAsync<bool>(
+                "() => window.xssExecuted === true"),
+            Is.False);
+    }
+
+    [Test]
+    public async Task ProposalPreventsXss()
+    {
+        await Login();
+        await Page.GotoAsync($"{server.BaseUrl}/new");
+
+        await Page.Locator("#Text").FillAsync("Observation for XSS test");
+        await Page.GetByRole(AriaRole.Button, new()
+        {
+            Name = "Post observation"
+        }).ClickAsync();
+
+        string xss = "<script>window.xssExecuted = true;</script>";
+
+        await Page.Locator("#ProposalTaxonId").SelectOptionAsync(
+            new SelectOptionValue { Label = "Sølvhejre" });
+
+        await Page.Locator("#ProposalText").FillAsync(xss);
+        await Page.GetByRole(AriaRole.Button, new()
+        {
+            Name = "Propose",
+            Exact = true
+        }).ClickAsync();
+
+        await Expect(Page.GetByText(xss)).ToBeVisibleAsync();
+
+        Assert.That(
+            await Page.EvaluateAsync<bool>(
+                "() => window.xssExecuted === true"),
+            Is.False);
+    }
+
+    [Test]
     public async Task ObservationWithPhotoAndLicense()
     {
         await Login();
@@ -244,7 +326,7 @@ public class Tests : PageTest
         await Expect(Page.GetByText("License: CC BY-NC 4.0"))
             .ToBeVisibleAsync();
     }
-    
+
     [Test]
     public async Task ObservationWithPhotoWithoutLicense()
     {
