@@ -35,8 +35,8 @@ public class UserInformationModel : PageModel
         {
             Author = service.GetAuthor(authorId);
             Observations = service.GetObservations(authorId);
-            Comments = service.GetComments(Author);
-            Proposals = service.GetProposals(Author);
+            Comments = service.GetAuthorComments(authorId);
+            Proposals = service.GetAuthorProposals(authorId);
         }
         return user;
     }

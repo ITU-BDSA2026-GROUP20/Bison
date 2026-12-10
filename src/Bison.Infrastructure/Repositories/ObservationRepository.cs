@@ -22,6 +22,15 @@ public class ObservationRepository : IObservationRepository
         .Include(o=> o.Taxon)
         .ToListAsync();
     }
+    public async Task<IReadOnlyList<Observation>> GetAuthorObservations(int authorId)
+    {
+        await database.taxons.ToListAsync();
+        return await database.readings
+        .Include(o=> o.Author)
+        .Include(o=> o.Taxon)
+        .Where(o=> o.AuthorId == authorId)
+        .ToListAsync();
+    }
     public async Task<Observation?> GetObservation(int id)
     {
          return await database.readings.Include(o => o.Author).Include(o => o.Taxon).FirstOrDefaultAsync(o => o.Id == id);

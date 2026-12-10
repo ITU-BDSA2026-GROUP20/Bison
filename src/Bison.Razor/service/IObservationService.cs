@@ -7,10 +7,11 @@ public interface IObservationService
     public List<ObservationDTO> GetObservations(int? page = null);
     public List<ObservationDTO> GetObservations(int userId, int? page = null);
     public ObservationDTO? GetObservation(int? id = null);
+    public List<ObservationDTO> GetAllAuthorObservations(int authorId);
     public List<CommentDTO> GetComments(int id);
-    public List<CommentDTO> GetComments(Author author);
+    public List<CommentDTO> GetAuthorComments(int authorId);
     public List<ProposalDTO> GetProposals(int id);
-    public List<ProposalDTO> GetProposals(Author author);
+    public List<ProposalDTO> GetAuthorProposals(int authorId);
     public List<TaxonDTO> GetUniqueTaxons();
     public Taxon GetTaxon(int id);
     public Task<ObservationDTO?> AddObservation(CreateObservationDTO dto);
