@@ -34,7 +34,7 @@ public class UserInformationModel : PageModel
         if (user.AuthorId is int authorId)
         {
             Author = service.GetAuthor(authorId);
-            Observations = service.GetObservations(authorId);
+            Observations = service.GetAllAuthorObservations(authorId);
             Comments = service.GetAuthorComments(authorId);
             Proposals = service.GetAuthorProposals(authorId);
         }
