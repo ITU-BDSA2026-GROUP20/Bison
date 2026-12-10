@@ -20,6 +20,13 @@ public class CommentRepository : ICommentRepository
 
         return await query.OrderBy(c => c.TimeStamp).ToListAsync();
     }
+    public async Task<IReadOnlyList<Comment>> GetAuthorComments(int authorId)
+    {
+        IQueryable<Comment> query = database.comments.Include(c => c.Author);
+        query = query.Where(c => c.AuthorId == authorId);
+
+        return await query.OrderBy(c => c.TimeStamp).ToListAsync();
+    }
     public async Task<Comment> AddComment(Comment comment)
     {
         database.comments.Add(comment);

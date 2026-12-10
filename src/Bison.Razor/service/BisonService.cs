@@ -71,10 +71,15 @@ public class ObservationService : IObservationService
 
         return ToObservationDTO(observation);
     }
+    public List<ObservationDTO> GetAllAuthorObservations(int authorId)
+    {
+        return repository.GetAuthorObservations(authorId).GetAwaiter().GetResult().Select(ToObservationDTO).ToList();
+    }
     public List<CommentDTO> GetComments(int id) => commentRepository.GetComments(id).GetAwaiter().GetResult().Select(ToCommentDTO).ToList();
+    public List<CommentDTO> GetAuthorComments(int authorId) => commentRepository.GetAuthorComments(authorId).GetAwaiter().GetResult().Select(ToCommentDTO).ToList();
 
     public List<ProposalDTO> GetProposals(int id) => proposalRepository.GetProposals(id).GetAwaiter().GetResult().Select(ToProposalDTO).ToList();
-
+    public List<ProposalDTO> GetAuthorProposals(int authorId) => proposalRepository.GetAuthorProposals(authorId).GetAwaiter().GetResult().Select(ToProposalDTO).ToList();
     public List<TaxonDTO> GetUniqueTaxons()
     {
         return taxonRepository.GetTaxons()
@@ -206,8 +211,8 @@ public class ObservationService : IObservationService
     }
 
     private ObservationDTO ToObservationDTO(Observation o) => new(o.Id, o.Text, o.AuthorId, o.Author.Name, o.TimeStamp.ToString("yyyy-MM-dd"), o.TaxonId, o.Taxon?.VernacularName, o.PhotoName, GetBadge(o.Author), o.License);
-    private CommentDTO ToCommentDTO(Comment c) => new(c.AuthorId, c.Author.Name, c.Text, c.TimeStamp.ToString("yyyy-MM-dd"), CanEmbedGifs(c.Author), GetBadge(c.Author));
-    private ProposalDTO ToProposalDTO(Proposal p) => new(p.AuthorId, p.Author.Name, p.Taxon.VernacularName, p.Text, p.TimeStamp.ToString("yyyy-MM-dd"), CanEmbedGifs(p.Author), GetBadge(p.Author));
+    private CommentDTO ToCommentDTO(Comment c) => new(c.AuthorId, c.Author.Name, c.Text, c.TimeStamp.ToString("yyyy-MM-dd"), CanEmbedGifs(c.Author), GetBadge(c.Author), c.ObservationId);
+    private ProposalDTO ToProposalDTO(Proposal p) => new(p.AuthorId, p.Author.Name, p.Taxon.VernacularName, p.Text, p.TimeStamp.ToString("yyyy-MM-dd"), CanEmbedGifs(p.Author), GetBadge(p.Author), p.ObservationId);
     private static UnlockDTO ToUnlockDTO(Unlock u) => new(u.Id, u.Tier, u.IsPaid, u.Feature);
     private static ReskinDTO ToReskinDTO(ReSkin r) => new(r.Id, r.Tier, r.IsPaid, r.PrimaryColor, r.SecondaryColor, r.BackgroundColor, r.TextColor);
 

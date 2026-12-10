@@ -1,0 +1,69 @@
+@page
+@model Bison.Razor.Pages.UserInformationModel
+@using Bison.Core.models
+@using Microsoft.AspNetCore.Identity
+@using Bison.Infrastructure
+@{
+    ViewData["Title"] = "about me";
+    Layout = "Shared/_Layout";
+}
+<div>
+    <h2> About Me </h2>
+    <h3> Account Information </h3>
+    @if (Model.user is null)
+    {
+        <p>User information is not available.</p>
+    }
+    else
+    {
+        @if (Model.user.UserName == Model.user.Email)
+        {
+            <p>Username/Email: @Model.user.UserName</p>
+        }
+        else
+        {
+            <p>Username: @Model.user.UserName</p>
+            <p>Email: @Model.user.Email</p>
+        }
+    }
+
+    <h3> Author Information </h3>
+    @if (Model.Author is null)
+    {
+        <p>Author information is not available.</p>
+        <p>To become an author, start by either creating your first observation, making a comment, or submitting a proposal.</p>
+    }
+    else
+    {
+        <p>Id: @Model.Author.Id</p>
+        @if (Model.Author.Name == Model.Author.Email)
+        {
+            <p>Username/Email: @Model.Author.Name</p>
+        }
+        else
+        {
+            <p>Username: @Model.Author.Name</p>
+            <p>Email: @Model.Author.Email</p>
+        }
+        <p>BattlePass Tier: @Model.Author.BattlePassTier</p>
+        <p>Does User have Battle Pass Premium?: @Model.Author.BattlePassUpgraded</p>
+        <p>Current XP: @Model.Author.CurrentXP</p>
+        @if (Model.Author.EquippedReskin is not null)
+        {
+            <p>Equipped Reskin Primary Color Code: @Model.Author.EquippedReskin.PrimaryColor</p>
+            <p>Equipped Reskin Secondary Color Code: @Model.Author.EquippedReskin.SecondaryColor</p>
+            <p>Equipped Reskin Background Color Code: @Model.Author.EquippedReskin.BackgroundColor</p>
+            <p>Equipped Reskin Text Color Code: @Model.Author.EquippedReskin.TextColor</p>
+        }
+
+        <h3>Observations:</h3>
+        <partial name="_ObservationList" model="Model.Observations" />
+
+        <h3>Comments:</h3>
+        <partial name="_CommentList" model="Model.Comments" />
+
+        <h3>Proposals:</h3>
+        <partial name="_ProposalList" model="Model.Proposals" />
+    }
+    <a asp-page-handler="Download">Download my data</a>
+</div>

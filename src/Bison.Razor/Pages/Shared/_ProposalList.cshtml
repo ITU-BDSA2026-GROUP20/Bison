@@ -1,0 +1,27 @@
+@using Bison.Core.models
+@model List<ProposalDTO>
+
+<ul id="messagelist" class="observations proposals">
+    @* Display the proposals *@
+    @if (!Model.Any())
+    {
+        <em>There are no Proposals so far.</em>
+    }
+    else
+    {
+        @foreach (ProposalDTO p in Model)
+        {
+            if (p.TaxonName is null)
+                continue;
+            <li>
+                <p>
+                    <strong><a href="/obs/@p.AuthorId">@p.AuthorName</a> @BadgeIcon.Render(p.AuthorBadge)</strong>
+                    proposed <em>@p.TaxonName</em>
+                    @RichText.Linkify(p.Text, p.CanEmbedGifs)
+                    <small>&mdash; @p.TimeStamp</small>
+                    <a class="observationlink" href="/ob/@p.ObservationId"></a>
+                </p>
+            </li> 
+        }
+    }
+</ul>
