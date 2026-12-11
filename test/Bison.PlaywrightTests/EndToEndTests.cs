@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Deque.AxeCore.Commons;
 using Deque.AxeCore.Playwright;
+using Bison.Core.models;
 
 namespace Bison.PlaywrightTests;
 
@@ -39,6 +40,14 @@ public class EndToEndTests : PageTest
         await Page.GetByRole(AriaRole.Button, new() { Name = "Post observation" }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex(@"/ob/\d+$"));
         return int.Parse(Page.Url.Split('/').Last());
+    }
+        private async Task ForgetMeAsync(bool keepObservations)
+    {
+        await Page.GetByRole(AriaRole.Link, new() { Name = "about me" }).ClickAsync();
+        await Page.Locator("summary", new() { HasText = "Forget me" }).ClickAsync();
+        await Page.GetByLabel(keepObservations ? "Yes, keep my observations on the site" : "No, delete my observations").CheckAsync();
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Delete my data and log out" }).ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Link, new() { Name = "Login" })).ToBeVisibleAsync();
     }
     private async Task AssertNoAccessibilityProblemsAsync()
     {
@@ -193,5 +202,74 @@ public class EndToEndTests : PageTest
     {
         await Page.GotoAsync($"{server.BaseUrl}/Identity/Account/Login");
         await AssertNoAccessibilityProblemsAsync();
+    }
+
+    [Test]
+    public async Task ForgetMeKeepingObservationsShowsThemAsDeletedUser()
+    {
+        string email = await RegisterNewUserAsync();
+        string text = $"Kingfisher by the lake {Guid.NewGuid():N}";
+        int id = await PostObservationAsync(text);
+
+        await ForgetMeAsync(keepObservations: true);
+
+        using (var db = server.OpenDatabase())
+        {
+            var kept = await db.readings.AsNoTracking().Include(o => o.Author).SingleAsync(o => o.Id == id);
+            Assert.That(kept.Author.Name, Is.EqualTo(Author.DeletedAuthorName));
+            Assert.That(await db.Users.AnyAsync(u => u.Email == email), Is.False);
+            Assert.That(await db.users.AnyAsync(a => a.Email == email), Is.False);
+        }
+
+        await Page.GotoAsync($"{server.BaseUrl}/ob/{id}");
+        await Expect(Page.GetByText(text)).ToBeVisibleAsync();
+        await Expect(Page.GetByText(Author.DeletedAuthorName)).ToBeVisibleAsync();
+    }
+
+    [Test]
+    public async Task ForgetMeWithoutKeepingDeletesObservationsAndComments()
+    {
+        string email = await RegisterNewUserAsync();
+        int id = await PostObservationAsync($"Barn owl at night {Guid.NewGuid():N}");
+        string comment = $"Great photo! {Guid.NewGuid():N}";
+        await Page.GotoAsync($"{server.BaseUrl}/ob/1");
+        await Page.Locator("#CommentText").FillAsync(comment);
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Comment", Exact = true }).ClickAsync();
+        await Expect(Page.GetByText(comment)).ToBeVisibleAsync();
+
+        await ForgetMeAsync(keepObservations: false);
+
+        using var db = server.OpenDatabase();
+        Assert.That(await db.readings.AnyAsync(o => o.Id == id), Is.False);
+        Assert.That(await db.comments.AnyAsync(c => c.Text == comment), Is.False);
+        Assert.That(await db.Users.AnyAsync(u => u.Email == email), Is.False);
+        Assert.That(await db.users.AnyAsync(a => a.Email == email), Is.False);
+    }
+
+    [Test]
+    public async Task ForgetMeDoesNothingUntilUserChooses()
+    {
+        string email = await RegisterNewUserAsync();
+
+        await Page.GetByRole(AriaRole.Link, new() { Name = "about me" }).ClickAsync();
+        await Page.Locator("summary", new() { HasText = "Forget me" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Delete my data and log out" }).ClickAsync();
+
+        await Expect(Page.GetByRole(AriaRole.Button, new() { Name = "Logout" })).ToBeVisibleAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex("/UserInformation"));
+
+        using var db = server.OpenDatabase();
+        Assert.That(await db.Users.AnyAsync(u => u.Email == email), Is.True);
+    }
+
+    [Test]
+    public async Task ForgetMeWorksForUserWhoNeverPosted()
+    {
+        string email = await RegisterNewUserAsync();
+
+        await ForgetMeAsync(keepObservations: true);
+
+        using var db = server.OpenDatabase();
+        Assert.That(await db.Users.AnyAsync(u => u.Email == email), Is.False);
     }
 }
