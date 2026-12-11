@@ -80,6 +80,7 @@ public class ObservationService : IObservationService
 
     public List<ProposalDTO> GetProposals(int id) => proposalRepository.GetProposals(id).GetAwaiter().GetResult().Select(ToProposalDTO).ToList();
     public List<ProposalDTO> GetAuthorProposals(int authorId) => proposalRepository.GetAuthorProposals(authorId).GetAwaiter().GetResult().Select(ToProposalDTO).ToList();
+    public Task<IReadOnlyList<string>> ForgetAuthor(int authorId, bool keepObservations) => authorRepository.ForgetAuthor(authorId, keepObservations);
     public List<TaxonDTO> GetUniqueTaxons()
     {
         return taxonRepository.GetTaxons()

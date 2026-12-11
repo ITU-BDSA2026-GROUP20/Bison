@@ -7,4 +7,5 @@ public interface IAuthorRepository
     Task<Author?> GetAuthorById(int authorId);
     Task SetEquippedReskin(int authorId, int? reskinId);
     Task SaveChanges();
+    Task<IReadOnlyList<string>> ForgetAuthor(int authorId, bool keepObservations);
 }

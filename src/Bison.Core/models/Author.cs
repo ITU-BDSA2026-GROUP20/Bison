@@ -15,7 +15,7 @@ public class Author
     public List<Post> Posts { get; set; } = new();
 
     public const int XpPerTier = 100;
-
+    public const string DeletedAuthorName = "deleted author";
     public bool HasUnlocked(int tier, bool isPaid) => tier <= BattlePassTier && (!isPaid || BattlePassUpgraded);
 
     public void AddXp(int amount)

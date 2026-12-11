@@ -13,16 +13,20 @@ public class UserInformationModel : PageModel
 {
     private readonly IObservationService service;
     private readonly UserManager<ApplicationUser> userManager;
+    private readonly SignInManager<ApplicationUser> signInManager;
     required public ApplicationUser? user { get; set; }
     required public Author? Author { get; set; }
     required public List<ObservationDTO> Observations { get; set; }
     required public List<CommentDTO> Comments { get; set; }
     required public List<ProposalDTO> Proposals { get; set; }
-
-    public UserInformationModel(IObservationService ser, UserManager<ApplicationUser> usrMgr)
+    
+    [BindProperty]
+    public bool? KeepObservations { get; set; }
+    public UserInformationModel(IObservationService ser, UserManager<ApplicationUser> usrMgr, SignInManager<ApplicationUser> signInMgr)
     {
         service = ser;
         userManager = usrMgr;
+        signInManager = signInMgr;
     }
     
     public async Task<ApplicationUser?> LoadAsync()
@@ -97,5 +101,39 @@ public class UserInformationModel : PageModel
 
         var bytes = new UTF8Encoding(false).GetBytes(sb.ToString());
         return File(bytes, "text/plain; charset=utf-8", "bison-my-data.txt");
+    }
+    public async Task<IActionResult> OnPostForgetMeAsync()
+    {
+        var user = await userManager.GetUserAsync(User);
+        if (user is null) return Challenge();
+
+        if (KeepObservations is null)
+        {
+            ModelState.AddModelError(nameof(KeepObservations), "Choose whether to keep your observations online.");
+            await LoadAsync();
+            return Page();
+        }
+
+        if (user.AuthorId is int authorId)
+        {
+            var deletedPhotos = await service.ForgetAuthor(authorId, KeepObservations.Value);
+            foreach (var photo in deletedPhotos)
+            {
+                // GetFileName makes sure we only ever delete inside the uploads folder
+                var path = Path.Combine("wwwroot", "uploads", Path.GetFileName(photo));
+                if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
+            }
+        }
+
+        var result = await userManager.DeleteAsync(user);
+        if (!result.Succeeded)
+        {
+            ModelState.AddModelError(string.Empty, "Could not delete your account. Please try again.");
+            await LoadAsync();
+            return Page();
+        }
+        
+        await signInManager.SignOutAsync();
+        return Redirect("/");
     }
 }
