@@ -104,10 +104,9 @@
             <div class="observationbox">
                 <h3>Add a comment</h3>
                 <form method="post" asp-page-handler="Comment" asp-route-id="@Model.Id">
-                    <label asp-for="CommentText">Comment</label>
-                    <input style="float: left" type="text" asp-for="CommentText" maxlength="500" required>
-                    <input type="submit" value="Comment">
-                    <span asp-validation-for="CommentText"></span>
+                    <input style="float: left" type="text" asp-for="CommentText" maxlength="500" required placeholder="Write a comment..." aria-label="Comment">
+                     <input type="submit" value="Comment">
+                     <span asp-validation-for="CommentText"></span>
                 </form>
             </div>
         }
