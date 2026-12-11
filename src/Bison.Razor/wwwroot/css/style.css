@@ -366,3 +366,28 @@ img.photo-preview {
 img.photo-preview[hidden] {
   display: none;
 }
+
+details.forget-me {
+  margin-top: 20px;
+}
+
+.forget-me-button,
+button.forget-me-button {
+  display: inline-block;
+  background-color: #c62828;
+  color: white;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.forget-me-button:hover,
+button.forget-me-button:hover {
+  background-color: #8e1c1c;
+}
+
+summary.forget-me-button::-webkit-details-marker {
+  display: none;
+}
