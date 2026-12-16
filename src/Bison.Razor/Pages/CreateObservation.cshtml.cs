@@ -1,10 +1,12 @@
 using System.ComponentModel.DataAnnotations;
 using Bison.Core.models;
+using Bison.Core.utils;
 using Bison.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+
 
 namespace Bison.Razor.Pages;
 
@@ -77,7 +79,7 @@ public class CreateObservationModel : PageModel
         // Author by email, and we remember its id on the user for next time.
         var dto = new CreateObservationDTO(
             Text,
-            user.UserName ?? user.Email ?? user.Id,
+            PublicUsername.GenerateTemporary(),
             user.Email ?? user.UserName ?? user.Id,
             TaxonId,
             user.AuthorId,
