@@ -157,14 +157,14 @@ public class APITests : IDisposable
         Assert.Single(observations);
         Assert.Equal("example text", observations[0].Text);
     }
-    
-    [Fact]
-    public async Task GetOrCreateAuthorReusesAuthorWithSameEmail()
-    {
-        var first = await authorRepository.GetOrCreateAuthor(null, "Same Person", "same@test.dk");
-        var second = await authorRepository.GetOrCreateAuthor(null, "Same Person", "same@test.dk");
 
-        Assert.Equal(first.Id, second.Id);
+    [Fact]
+    public async Task GetOrCreateAuthorDoesNotReuseAuthorWithSameEmail()
+    {
+        var first = await authorRepository.GetOrCreateAuthor(null, "FirstUser", "same@test.dk");
+        var second = await authorRepository.GetOrCreateAuthor(null, "SecondUser", "same@test.dk");
+
+        Assert.NotEqual(first.Id, second.Id);
     }
 
     [Fact]
