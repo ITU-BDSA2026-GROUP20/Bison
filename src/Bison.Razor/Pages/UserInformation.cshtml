@@ -26,12 +26,13 @@
             <p>Email: @Model.user.Email</p>
         }
     }
-
+    <a asp-page="/Username">Change public username</a>
     <h3> Author Information </h3>
     @if (Model.Author is null)
     {
         <p>Author information is not available.</p>
-        <p>To become an author, start by either creating your first observation, making a comment, or submitting a proposal.</p>
+        <p>To become an author, start by either creating your first observation, making a comment, or submitting a proposal.
+        </p>
     }
     else
     {
@@ -72,13 +73,16 @@
         <summary class="forget-me-button">Forget me</summary>
         <form method="post" asp-page-handler="ForgetMe">
             <p>This deletes your account and all personal data Bison stores about you. It cannot be undone.</p>
-            <p>Do you want to keep your observations on the site? They will then be shown as written by "@Author.DeletedAuthorName".</p>
-            <p>
-                <label><input type="radio" name="KeepObservations" value="true" required /> Yes, keep my observations on the site</label><br />
-                <label><input type="radio" name="KeepObservations" value="false" required /> No, delete my observations</label>
-                <span asp-validation-for="KeepObservations"></span>
-            </p>
-            <button type="submit" class="forget-me-button">Delete my data and log out</button>
-        </form>
-    </details>
-</div>
+            <p>Do you want to keep your observations on the site? They will then be shown as written by
+                "@Author.DeletedAuthorName".</p>
+                <p>
+                    <label><input type="radio" name="KeepObservations" value="true" required /> Yes, keep my observations on
+                        the site</label><br />
+                        <label><input type="radio" name="KeepObservations" value="false" required /> No, delete my
+                            observations</label>
+                            <span asp-validation-for="KeepObservations"></span>
+                        </p>
+                        <button type="submit" class="forget-me-button">Delete my data and log out</button>
+                    </form>
+                </details>
+            </div>
