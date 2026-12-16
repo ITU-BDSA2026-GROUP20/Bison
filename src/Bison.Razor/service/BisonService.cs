@@ -2,6 +2,7 @@ using Bison.Core.Repositories;
 using Bison.Core.models;
 using Bison.Core.models.BattlePass;
 using Bison.Razor;
+using Bison.Core.utils;
 
 public class ObservationService : IObservationService
 {
@@ -173,7 +174,13 @@ public class ObservationService : IObservationService
         return authorRepository.GetAuthorById(id)
         .GetAwaiter().GetResult() ?? new Author();
     }
+    public async Task<string?> SetPublicUsername(string userId, string name)
+    {
+        if (!PublicUsername.IsValid(name))
+            return "Invalid username. Use 3-30 letters, numbers, underscores or hyphens. Guest_ is reserved.";
 
+        return await authorRepository.SetPublicUsername(userId, name);
+    }
     public async Task<bool> EquipReskin(int authorId, int? reskinId)
     {
         var author = await authorRepository.GetAuthorById(authorId);
