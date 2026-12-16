@@ -16,36 +16,20 @@
     }
     else
     {
-        @if (Model.user.UserName == Model.user.Email)
-        {
-            <p>Username/Email: @Model.user.UserName</p>
-        }
-        else
-        {
-            <p>Username: @Model.user.UserName</p>
-            <p>Email: @Model.user.Email</p>
-        }
+        <p>Email: @Model.user.Email</p>
     }
     <a asp-page="/Username">Change public username</a>
     <h3> Author Information </h3>
     @if (Model.Author is null)
     {
         <p>Author information is not available.</p>
-        <p>To become an author, start by either creating your first observation, making a comment, or submitting a proposal.
-        </p>
+        <p>To become an author, choose a public username or create your first observation, comment or proposal.</p>
     }
     else
     {
         <p>Id: @Model.Author.Id</p>
-        @if (Model.Author.Name == Model.Author.Email)
-        {
-            <p>Username/Email: @Model.Author.Name</p>
-        }
-        else
-        {
-            <p>Username: @Model.Author.Name</p>
-            <p>Email: @Model.Author.Email</p>
-        }
+        <p>Public username: @Model.Author.Name</p>
+        <p>Email: @Model.Author.Email</p>
         <p>BattlePass Tier: @Model.Author.BattlePassTier</p>
         <p>Does User have Battle Pass Premium?: @Model.Author.BattlePassUpgraded</p>
         <p>Current XP: @Model.Author.CurrentXP</p>
