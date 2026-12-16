@@ -1,4 +1,5 @@
 using Bison.Core.models;
+using Bison.Core.utils;
 using Bison.Core.models.BattlePass;
 using Bison.Core.Repositories;
 using Bison.Infrastructure;
@@ -49,7 +50,7 @@ public class BattlePassModel : PageModel
 
         var authorId = await update(
             user.AuthorId,
-            user.UserName ?? user.Email ?? user.Id,
+            PublicUsername.GenerateTemporary(),
             user.Email ?? user.UserName ?? user.Id);
 
         if (user.AuthorId != authorId)
