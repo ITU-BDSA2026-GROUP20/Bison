@@ -10,4 +10,9 @@ public static class PublicUsername
             && Regex.IsMatch(name, @"\A[A-Za-z0-9_-]{3,30}\z")
             && !name.StartsWith("Guest_", StringComparison.OrdinalIgnoreCase);
     }
+
+    public static string GenerateTemporary()
+    {
+        return "Guest_" + Guid.NewGuid().ToString("N")[..24];
+    }
 }
