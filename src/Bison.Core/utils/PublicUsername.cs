@@ -13,6 +13,6 @@ public static class PublicUsername
 
     public static string GenerateTemporary()
     {
-        return "Guest_" + Guid.NewGuid().ToString("N")[..24];
+        return "Guest_" + Guid.NewGuid().ToString("N")[..12];
     }
 }
