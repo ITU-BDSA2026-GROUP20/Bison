@@ -10,13 +10,13 @@ public class AuthorTimelineModel : PageModel
     required public List<ObservationDTO> Observations { get; set; }
     public int AuthorId { get; private set; }
     public string AuthorName { get; private set; } = "";
-    public int PageNum {get; private set;}
+    public int PageNum { get; private set; }
 
     public AuthorTimelineModel(IObservationService ser)
     {
         service = ser;
     }
-    
+
     public ActionResult OnGet(int? userId, [FromQuery] int? page)
     {
         if (page is null or < 1)
@@ -26,9 +26,12 @@ public class AuthorTimelineModel : PageModel
             ? service.GetObservations(page)
             : service.GetObservations(userId.Value, page);
         AuthorId = userId ?? 0;
-        AuthorName = userId is null
-            ? "All"
-            : Observations.FirstOrDefault()?.AuthorName ?? $"Author {userId}";
+        AuthorName = userId is int id
+            ? service.GetAuthor(id).Name
+            : "All";
+
+        if (string.IsNullOrWhiteSpace(AuthorName))
+            AuthorName = $"Author {userId}";
         PageNum = page.Value;
         return Page();
     }

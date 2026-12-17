@@ -1,14 +1,15 @@
+using Microsoft.Data.Sqlite;
 using Bison.Core.models;
 using Bison.Core.Repositories;
 using Microsoft.EntityFrameworkCore;
 
 namespace Bison.Infrastructure.Repositories;
+
 public class AuthorRepository(Database database) : IAuthorRepository
 {
     public async Task<Author> GetOrCreateAuthor(int? authorId, string name, string email)
     {
         Author? author = authorId is int id ? await database.users.FindAsync(id) : null;
-        author ??= await database.users.FirstOrDefaultAsync(a => a.Email == email);
         if (author is null)
         {
             author = new Author { Name = name, Email = email };
@@ -22,11 +23,57 @@ public class AuthorRepository(Database database) : IAuthorRepository
     {
         return await database.users.Include(a => a.EquippedReskin).FirstOrDefaultAsync(a => a.Id == authorId);
     }
+    public async Task<string?> SetPublicUsername(string userId, string name)
+    {
+        var user = await database.Users
+            .Include(u => u.Author)
+            .FirstOrDefaultAsync(u => u.Id == userId);
 
+        if (user is null)
+            return "User not found.";
+
+        if (await database.users.AnyAsync(a =>
+            a.Name == name && a.Id != user.AuthorId))
+            return "Username is already taken.";
+
+        if (user.Author is null)
+        {
+            user.Author = new Author
+            {
+                Name = name,
+                Email = user.Email ?? user.UserName ?? user.Id
+            };
+        }
+        else
+        {
+            user.Author.Name = name;
+        }
+
+        user.ConcurrencyStamp = Guid.NewGuid().ToString();
+
+        try
+        {
+            await database.SaveChangesAsync();
+            return null;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            database.ChangeTracker.Clear();
+            return "Please try again.";
+        }
+        catch (DbUpdateException ex) when (
+            ex.InnerException is SqliteException sqlite
+            && sqlite.SqliteExtendedErrorCode == 2067
+            && sqlite.Message.Contains("users.Name"))
+        {
+            database.ChangeTracker.Clear();
+            return "Username is already taken.";
+        }
+    }
     public async Task SetEquippedReskin(int authorId, int? reskinId)
     {
         await database.users.Where(a => a.Id == authorId).ExecuteUpdateAsync(s => s.SetProperty(a => a.EquippedReskinId, reskinId));
-    } 
+    }
     public async Task SaveChanges() => await database.SaveChangesAsync();
     public async Task<IReadOnlyList<string>> ForgetAuthor(int authorId, bool keepObservations)
     {
@@ -66,5 +113,5 @@ public class AuthorRepository(Database database) : IAuthorRepository
             await database.SaveChangesAsync();
         }
         return deletedUser;
-    }    
+    }
 }

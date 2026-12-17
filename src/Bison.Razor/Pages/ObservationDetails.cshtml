@@ -22,17 +22,18 @@
                             @if (Model.Observation.License is not null)
                             {
                                 <small>License: @(Model.Observation.License.Value.ToString().Replace("CC_", "CC ").Replace('_',
-                                                            '-')) 4.0</small>
+                                                                                                '-')) 4.0</small>
                                 }
                             </span>
                         }
                         @* Display the observation *@
                         <strong>
                             <a href="/ob/@Model.Observation.Id">@Model.Observation.Id</a>
+                            &middot;
+                            <a href="/obs/@Model.Observation.AuthorId">@Model.Observation.AuthorName</a>
+                            @BadgeIcon.Render(Model.Observation.AuthorBadge)
                         </strong>
-                        @Model.Observation.AuthorName
-                        @BadgeIcon.Render(Model.Observation.AuthorBadge)
-                        @Model.Observation.Text
+                        &mdash; @Model.Observation.Text
                         <small>&mdash; @Model.Observation.TimeStamp</small>
 
                     </p>
@@ -104,9 +105,10 @@
             <div class="observationbox">
                 <h3>Add a comment</h3>
                 <form method="post" asp-page-handler="Comment" asp-route-id="@Model.Id">
-                    <input style="float: left" type="text" asp-for="CommentText" maxlength="500" required placeholder="Write a comment..." aria-label="Comment">
-                     <input type="submit" value="Comment">
-                     <span asp-validation-for="CommentText"></span>
+                    <input style="float: left" type="text" asp-for="CommentText" maxlength="500" required
+                           placeholder="Write a comment..." aria-label="Comment">
+                    <input type="submit" value="Comment">
+                    <span asp-validation-for="CommentText"></span>
                 </form>
             </div>
         }

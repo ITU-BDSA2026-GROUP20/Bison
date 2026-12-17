@@ -10,7 +10,7 @@ namespace Bison.PlaywrightTests;
 /// Starts the real Bison.Razor app in its own process, on a free port, with its own fresh SQLite database file.
 public sealed class BisonServer : IAsyncDisposable
 {
-        private readonly Process process;
+    private readonly Process process;
 
     public string BaseUrl { get; }
     public string DbPath { get; }
@@ -79,11 +79,28 @@ public sealed class BisonServer : IAsyncDisposable
             await process.WaitForExitAsync();
         }
         process.Dispose();
+
+        // Delete uploaded photos belonging to the test database.
+        await using (var database = OpenDatabase())
+        {
+            var photoNames = await database.readings
+                .Where(o => o.PhotoName != null)
+                .Select(o => o.PhotoName!)
+                .ToListAsync();
+
+            var uploadsDir = Path.Combine(
+                FindRepoRoot(), "src", "Bison.Razor", "wwwroot", "uploads");
+
+            foreach (var photoName in photoNames)
+            {
+                File.Delete(Path.Combine(uploadsDir, Path.GetFileName(photoName)));
+            }
+        }
         
         SqliteConnection.ClearAllPools();
         foreach (var file in new[] { DbPath, DbPath + "-wal", DbPath + "-shm" })
         {
-            try { File.Delete(file); } catch (IOException) {}
+            try { File.Delete(file); } catch (IOException) { }
         }
     }
     private static int GetFreePort()

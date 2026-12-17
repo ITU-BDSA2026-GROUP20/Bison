@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Bison.Core.models;
+using Bison.Core.utils;
 using Bison.Infrastructure;
 
 namespace Bison.Razor.Pages;
@@ -38,7 +39,7 @@ public class ObservationDetailsModel : PageModel
         var user = await userManager.GetUserAsync(User);
         if (user is null) return Challenge();
 
-        var created = await service.AddComment(new CreateCommentDTO(id, CommentText ?? string.Empty, user.UserName ?? user.Email ?? user.Id, user.Email ?? user.UserName ?? user.Id, user.AuthorId));
+        var created = await service.AddComment(new CreateCommentDTO(id, CommentText ?? string.Empty, PublicUsername.GenerateTemporary(), user.Email ?? user.UserName ?? user.Id, user.AuthorId));
         return await CompletePost(id, user, created?.AuthorId, nameof(CommentText), "Could not save the comment. Please try again.");
     }
 
@@ -47,7 +48,7 @@ public class ObservationDetailsModel : PageModel
         var user = await userManager.GetUserAsync(User);
         if (user is null) return Challenge();
 
-        var created = await service.AddProposal(new CreateProposalDTO(id, ProposalTaxonId, ProposalText ?? string.Empty, user.UserName ?? user.Email ?? user.Id, user.Email ?? user.UserName ?? user.Id, user.AuthorId));
+        var created = await service.AddProposal(new CreateProposalDTO(id, ProposalTaxonId, ProposalText ?? string.Empty, PublicUsername.GenerateTemporary(), user.Email ?? user.UserName ?? user.Id, user.AuthorId));
         return await CompletePost(id, user, created?.AuthorId, nameof(ProposalText), "Could not save the proposal. Please try again.");
     }
 

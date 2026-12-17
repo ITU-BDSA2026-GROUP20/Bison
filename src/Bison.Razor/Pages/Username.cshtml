@@ -1,0 +1,21 @@
+@page
+@model Bison.Razor.Pages.UsernameModel
+
+@{
+    ViewData["Title"] = "Public username";
+    Layout = "Shared/_Layout";
+}
+
+<h2>Public username</h2>
+
+<p>Choose the username displayed on your observations, comments and proposals.</p>
+
+<form method="post">
+    <label asp-for="Username">Username</label>
+    <input asp-for="Username" maxlength="30" required />
+    <span asp-validation-for="Username"></span>
+
+    <button type="submit">Save username</button>
+</form>
+
+<a asp-page="/UserInformation">Back to About Me</a>

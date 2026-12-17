@@ -41,7 +41,7 @@ public class EndToEndTests : PageTest
         await Expect(Page).ToHaveURLAsync(new Regex(@"/ob/\d+$"));
         return int.Parse(Page.Url.Split('/').Last());
     }
-        private async Task ForgetMeAsync(bool keepObservations)
+    private async Task ForgetMeAsync(bool keepObservations)
     {
         await Page.GetByRole(AriaRole.Link, new() { Name = "about me" }).ClickAsync();
         await Page.Locator("summary", new() { HasText = "Forget me" }).ClickAsync();
@@ -85,7 +85,7 @@ public class EndToEndTests : PageTest
     }
 
     [Test]
-        public async Task ObservationsAreStoredForTheirOwnAuthor()
+    public async Task ObservationsAreStoredForTheirOwnAuthor()
     {
         string sean = await RegisterNewUserAsync();
         await PostObservationAsync("Sean saw a spoonbill");
@@ -114,6 +114,80 @@ public class EndToEndTests : PageTest
 
         await Page.GetByRole(AriaRole.Link, new() { Name = "My Observations" }).ClickAsync();
         await Expect(Page.GetByText(text)).ToBeVisibleAsync();
+    }
+
+    [Test]
+    public async Task ChangingUsernameUpdatesExistingObservation()
+    {
+        await RegisterNewUserAsync();
+        int id = await PostObservationAsync("A heron near the lake");
+
+        string username = $"Bird_{Guid.NewGuid():N}"[..20];
+
+        await Page.GetByRole(AriaRole.Link, new() { Name = "about me" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Link, new() { Name = "Change public username" }).ClickAsync();
+
+        await Page.GetByLabel("Username").FillAsync(username);
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Save username" }).ClickAsync();
+
+        await Expect(Page).ToHaveURLAsync($"{server.BaseUrl}/UserInformation");
+
+        await Page.GotoAsync($"{server.BaseUrl}/ob/{id}");
+
+        await Expect(Page.GetByRole(AriaRole.Link, new()
+        {
+            Name = username,
+            Exact = true
+        })).ToBeVisibleAsync();
+    }
+
+    [Test]
+    public async Task DuplicatePublicUsernameIsRejectedRegardlessOfCase()
+    {
+        string username = $"Bird_{Guid.NewGuid():N}"[..20];
+
+        await RegisterNewUserAsync();
+        await Page.GotoAsync($"{server.BaseUrl}/Username");
+
+        await Page.GetByLabel("Username").FillAsync(username);
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Save username" }).ClickAsync();
+
+        await Expect(Page).ToHaveURLAsync($"{server.BaseUrl}/UserInformation");
+
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Logout" }).ClickAsync();
+
+        await RegisterNewUserAsync();
+        await Page.GotoAsync($"{server.BaseUrl}/Username");
+
+        await Page.GetByLabel("Username").FillAsync(username.ToLowerInvariant());
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Save username" }).ClickAsync();
+
+        await Expect(Page.GetByText("Username is already taken.")).ToBeVisibleAsync();
+    }
+
+    [Test]
+    public async Task FirstObservationUsesTemporaryUsernameInsteadOfEmail()
+    {
+        string email = await RegisterNewUserAsync();
+        int id = await PostObservationAsync("A bird near the lake");
+
+        using var db = server.OpenDatabase();
+
+        var observation = await db.readings
+            .Include(o => o.Author)
+            .SingleAsync(o => o.Id == id);
+
+        Assert.That(observation.Author.Name,
+            Does.Match(@"^Guest_[0-9a-f]{12}$"));
+
+        await Expect(Page.GetByRole(AriaRole.Link, new()
+        {
+            Name = observation.Author.Name,
+            Exact = true
+        })).ToBeVisibleAsync();
+
+        Assert.That(await Page.Locator("body").InnerTextAsync(),
+            Does.Not.Contain(email));
     }
 
     [Test]
@@ -174,14 +248,14 @@ public class EndToEndTests : PageTest
         Assert.That(proposal.Author.Email, Is.EqualTo(email));
         Assert.That(proposal.Taxon.VernacularName, Is.EqualTo("Sølvhejre"));
     }
-    
+
     [Test]
     public async Task PublicTimelineHasNoAccessibilityProblems()
     {
         await Page.GotoAsync(server.BaseUrl);
         await AssertNoAccessibilityProblemsAsync();
     }
-        [Test]
+    [Test]
     public async Task NewObservationPageHasNoAccessibilityProblems()
     {
         await RegisterNewUserAsync();
@@ -196,7 +270,7 @@ public class EndToEndTests : PageTest
         await Page.GotoAsync($"{server.BaseUrl}/ob/1");
         await AssertNoAccessibilityProblemsAsync();
     }
-    
+
     [Test]
     public async Task LoginPageHasNoAccessibilityProblems()
     {

@@ -22,6 +22,9 @@ namespace Bison.Infrastructure
             builder.Entity<ReSkin>();
             builder.Entity<Unlock>();
             builder.Entity<BattlePassItem>().HasIndex(i => new { i.Tier, i.IsPaid }).IsUnique();
+            builder.Entity<Author>().Property(a => a.Name).UseCollation("NOCASE");
+            builder.Entity<Author>().HasIndex(a => a.Name).IsUnique();
+            builder.Entity<ApplicationUser>().HasIndex(u => u.AuthorId).IsUnique();
         }
     }
 }

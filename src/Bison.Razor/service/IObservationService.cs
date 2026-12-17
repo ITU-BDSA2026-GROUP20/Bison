@@ -23,4 +23,5 @@ public interface IObservationService
     public Task<int> AddXp(int? authorId, string name, string email, int amount);
     public Task<int> UnlockPremium(int? authorId, string name, string email);
     public Task<IReadOnlyList<string>> ForgetAuthor(int authorId, bool keepObservations);
+    public Task<string?> SetPublicUsername(string userId, string name);
 }
