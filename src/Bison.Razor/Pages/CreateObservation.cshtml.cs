@@ -75,8 +75,8 @@ public class CreateObservationModel : PageModel
             await Photo!.CopyToAsync(stream);
         }
 
-        // Lazy author creation: the first time a user posts, the server creates (or finds) their
-        // Author by email, and we remember its id on the user for next time.
+       // Reuse the linked Author or create one with a
+       // temporary public username on the first observation.
         var dto = new CreateObservationDTO(
             Text,
             PublicUsername.GenerateTemporary(),
