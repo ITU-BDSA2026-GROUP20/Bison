@@ -142,6 +142,30 @@ public class EndToEndTests : PageTest
     }
 
     [Test]
+    public async Task DuplicatePublicUsernameIsRejectedRegardlessOfCase()
+    {
+        string username = $"Bird_{Guid.NewGuid():N}"[..20];
+
+        await RegisterNewUserAsync();
+        await Page.GotoAsync($"{server.BaseUrl}/Username");
+
+        await Page.GetByLabel("Username").FillAsync(username);
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Save username" }).ClickAsync();
+
+        await Expect(Page).ToHaveURLAsync($"{server.BaseUrl}/UserInformation");
+
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Logout" }).ClickAsync();
+
+        await RegisterNewUserAsync();
+        await Page.GotoAsync($"{server.BaseUrl}/Username");
+
+        await Page.GetByLabel("Username").FillAsync(username.ToLowerInvariant());
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Save username" }).ClickAsync();
+
+        await Expect(Page.GetByText("Username is already taken.")).ToBeVisibleAsync();
+    }
+
+    [Test]
     public async Task EmptyObservationIsNotStored()
     {
         string email = await RegisterNewUserAsync();
