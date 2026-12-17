@@ -166,6 +166,31 @@ public class EndToEndTests : PageTest
     }
 
     [Test]
+    public async Task FirstObservationUsesTemporaryUsernameInsteadOfEmail()
+    {
+        string email = await RegisterNewUserAsync();
+        int id = await PostObservationAsync("A bird near the lake");
+
+        using var db = server.OpenDatabase();
+
+        var observation = await db.readings
+            .Include(o => o.Author)
+            .SingleAsync(o => o.Id == id);
+
+        Assert.That(observation.Author.Name,
+            Does.Match(@"^Guest_[0-9a-f]{12}$"));
+
+        await Expect(Page.GetByRole(AriaRole.Link, new()
+        {
+            Name = observation.Author.Name,
+            Exact = true
+        })).ToBeVisibleAsync();
+
+        Assert.That(await Page.Locator("body").InnerTextAsync(),
+            Does.Not.Contain(email));
+    }
+
+    [Test]
     public async Task EmptyObservationIsNotStored()
     {
         string email = await RegisterNewUserAsync();
