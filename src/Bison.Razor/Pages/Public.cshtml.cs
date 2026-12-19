@@ -13,13 +13,16 @@ public class PublicModel : PageModel
     [BindProperty(SupportsGet = true, Name = "taxon")]
     public int? TaxonFilter { get; set; }
 
+    public int PageNum { get; private set; }
+
     public PublicModel(IObservationService ser)
     {
         service = ser;
     }
 
-    public ActionResult OnGet()
+    public ActionResult OnGet([FromQuery(Name = "page")] int? page)
     {
+        PageNum = Math.Max(page ?? 1, 1);
         var all = service.GetAllObservations();
         UniTaxons = service.GetUniqueTaxons();
 
@@ -39,7 +42,7 @@ public class PublicModel : PageModel
             Observations = all.Where(d => kept.Contains(d.Id)).ToList();
         }
         else 
-            Observations = service.GetObservations();
+            Observations = service.GetObservations(page: PageNum);
 
         return Page();
     }
