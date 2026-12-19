@@ -17,7 +17,5 @@ public class Taxon
             current = current.Parent;
         }
         return false;
-    }
-    //function {:extern} {:axiom} IsSubtaxonOf(other: Taxon): bool
-    
+    }    
 }

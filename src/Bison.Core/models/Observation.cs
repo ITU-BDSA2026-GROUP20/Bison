@@ -9,5 +9,4 @@ public class Observation : Post
     public PhotoLicense? License { get; set; }
 
     public Taxon GetTaxon() => Taxon ?? throw new InvalidOperationException("Observation has no Taxon loaded.");
-    //function {:extern} {:axiom} GetTaxon(): Taxon
 }

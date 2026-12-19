@@ -44,25 +44,3 @@ public sealed class BattlePassInitializer(Database database)
         }
     }
 }
-
-
-/*
-var posts = new List<Post>();
-            posts.AddRange(observations);
-            posts.AddRange(comments);
-            posts.AddRange(proposals);
-            foreach (var post in posts) post.Author.Posts.Add(post);
-            foreach (var c in comments) c.Observation.Comments.Add(c);
-            foreach (var p in proposals) p.Observation.Proposals.Add(p);
-
-            database.taxons.AddRange(taxons);
-            database.users.AddRange(authors);
-            database.readings.AddRange(observations);
-            database.comments.AddRange(comments);
-            database.proposals.AddRange(proposals);
-
-
-
-            database.SaveChanges();
-
-*/
