@@ -9,7 +9,7 @@ public class AuthorRepository(Database database) : IAuthorRepository
 {
     public async Task<Author> GetOrCreateAuthor(int? authorId, string name, string email)
     {
-        Author? author = authorId is int id ? await database.users.FindAsync(id) : null;
+        Author? author = await database.users.FindAsync(authorId);
         if (author is null)
         {
             author = new Author { Name = name, Email = email };
@@ -29,8 +29,7 @@ public class AuthorRepository(Database database) : IAuthorRepository
             .Include(u => u.Author)
             .FirstOrDefaultAsync(u => u.Id == userId);
 
-        if (user is null)
-            return "User not found.";
+        if (user is null) return "User not found.";
 
         if (await database.users.AnyAsync(a =>
             a.Name == name && a.Id != user.AuthorId))

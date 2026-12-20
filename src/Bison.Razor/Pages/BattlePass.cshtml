@@ -56,8 +56,7 @@
 
 <div>
     <h2>Bison Battle Pass</h2>
-    @Html.AntiForgeryToken()
-
+    
     @if (Model.CurrentXp is int xp)
     {
         <div class="bp__xp">
@@ -130,7 +129,6 @@
             equipped?.setAttribute('aria-pressed', 'false');
             skin?.setAttribute('aria-pressed', 'true');
 
-            // empty returns default colors again
             for (const name of ['primary', 'secondary', 'background', 'text'])
                 document.documentElement.style.setProperty(`--skin-${name}`, skin?.dataset[name] ?? '');
 
